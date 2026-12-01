@@ -184,9 +184,6 @@ class LCAKE_Mcp_Module {
 				new LCAKE_Mcp_Generate_Page_Structure_Ability(),
 				new LCAKE_Mcp_Convert_Html_Ability(),
 				new LCAKE_Mcp_Generate_Page_Preview_Ability(),
-				new LCAKE_Mcp_List_Remote_Sites_Ability(),
-				new LCAKE_Mcp_Test_Remote_Site_Ability(),
-				new LCAKE_Mcp_Remote_List_Content_Ability(),
 				new LCAKE_Mcp_Get_Integration_Options_Ability(),
 				new LCAKE_Mcp_List_Forms_Ability(),
 				new LCAKE_Mcp_List_Pages_Ability(),
@@ -212,7 +209,6 @@ class LCAKE_Mcp_Module {
 				$this->abilities[] = new LCAKE_Mcp_Create_Template_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Create_Header_Footer_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Publish_Content_Ability();
-				$this->abilities[] = new LCAKE_Mcp_Remote_Create_Draft_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Create_Form_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Insert_Form_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Upload_Svg_Ability();

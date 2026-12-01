@@ -67,8 +67,7 @@ final class LCAKE_Mcp_Loader {
 			'abilities/class-lcake-mcp-design-abilities.php',
 			'class-lcake-mcp-integrations.php',
 			'abilities/class-lcake-mcp-integration-abilities.php',
-			'class-lcake-mcp-remote-sites.php',
-			'abilities/class-lcake-mcp-remote-template-abilities.php',
+			'abilities/class-lcake-mcp-template-abilities.php',
 			'abilities/class-lcake-mcp-header-footer-ability.php',
 			'abilities/class-lcake-mcp-list-widgets-ability.php',
 			'abilities/class-lcake-mcp-get-widget-schema-ability.php',
@@ -78,7 +77,6 @@ final class LCAKE_Mcp_Loader {
 			'abilities/class-lcake-mcp-add-container-ability.php',
 			'class-lcake-mcp-module.php',
 			'class-lcake-mcp-admin-page.php',
-			'class-lcake-mcp-admin-tools.php',
 			'class-lcake-mcp-connect-files.php',
 		);
 	}

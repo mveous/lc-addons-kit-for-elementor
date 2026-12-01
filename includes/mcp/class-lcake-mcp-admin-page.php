@@ -925,11 +925,11 @@ class LCAKE_Mcp_Admin_Page {
 	}
 
 	/**
-	 * Messages left by the form handlers (other sites, ChatGPT disconnect).
+	 * Messages left by the form handlers (disconnecting an assistant).
 	 */
 	private function render_notices() {
 		$uid = get_current_user_id();
-		foreach ( array( 'lcake_tools_notice_', 'lcake_connect_notice_' ) as $prefix ) {
+		foreach ( array( 'lcake_connect_notice_' ) as $prefix ) {
 			$n = get_transient( $prefix . $uid );
 			if ( $n ) {
 				delete_transient( $prefix . $uid );
@@ -1031,7 +1031,6 @@ class LCAKE_Mcp_Admin_Page {
 			'connect'        => array( __( 'Connect', 'lc-addons-kit-for-elementor' ), 'dashicons-admin-links' ),
 			'abilities'      => array( __( 'Exposed Abilities', 'lc-addons-kit-for-elementor' ), 'dashicons-admin-tools' ),
 			'recent-changes' => array( __( 'Recent AI Changes', 'lc-addons-kit-for-elementor' ), 'dashicons-backup' ),
-			'other-sites'    => array( __( 'Other WordPress Sites', 'lc-addons-kit-for-elementor' ), 'dashicons-admin-site-alt3' ),
 		);
 		$view = isset( $_GET['view'] ) && is_string( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'connect'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab navigation.
 		$view = isset( $tabs[ $view ] ) ? $view : 'connect';
@@ -1205,13 +1204,6 @@ class LCAKE_Mcp_Admin_Page {
 					</div>
 					<?php elseif ( 'recent-changes' === $view ) : ?>
 						<?php $this->render_recent_changes(); ?>
-					<?php elseif ( 'other-sites' === $view ) : ?>
-						<section class="lcake-card" aria-labelledby="lcake-other-sites-heading">
-							<div class="lcake-card-header">
-								<h2 id="lcake-other-sites-heading"><?php esc_html_e( 'Other WordPress Sites', 'lc-addons-kit-for-elementor' ); ?></h2>
-							</div>
-							<?php ( new LCAKE_Mcp_Admin_Tools( false ) )->render(); ?>
-						</section>
 					<?php endif; ?>
 
 				</div>
