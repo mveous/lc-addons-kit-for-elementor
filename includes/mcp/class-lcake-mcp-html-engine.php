@@ -399,7 +399,7 @@ class LCAKE_Mcp_Html_Engine {
 		$map = array(
 			array( '/IntersectionObserver|scroll/i', 'scroll animations', 'Elementor entrance animation (Advanced, Motion Effects) on the element' ),
 			array( '/setInterval|setTimeout|countdown|deadline/i', 'timer or counter', 'lcake-kit-funfact for numbers; lcake-kit-countdown-timer for a countdown' ),
-			array( '/slider|carousel|swiper|slick/i', 'slider or carousel', 'lcake-kit-testimonial for quote sliders, lcake-kit-filterable-gallery for images, lcake-kit-post-grid for posts' ),
+			array( '/slider|carousel|swiper|slick/i', 'slider or carousel', 'lcake_kit_testimonial for quote sliders, lcake-kit-filterable-gallery for images, lcake-kit-post-grid for posts' ),
 			array( '/\btabs?\b|data-tab/i', 'tabs', 'lcake-kit-tab' ),
 			array( '/accordion|collapse|faq/i', 'accordion', 'lcake-kit-faq or lcake-kit-accordion' ),
 			array( '/modal|popup|lightbox/i', 'popup or lightbox', 'the LC gallery (lcake-kit-filterable-gallery) for a lightbox' ),

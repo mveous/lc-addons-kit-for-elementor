@@ -426,7 +426,7 @@ class LCAKE_Mcp_Widget_Guide {
 			'image-box'      => 'lcake-kit-image-box',
 			'icon-list'      => 'lcake-kit-feature-list',
 			'counter'        => 'lcake-kit-funfact',
-			'testimonial'    => 'lcake-kit-testimonial or lcake-kit-business-reviews',
+			'testimonial'    => 'lcake_kit_testimonial or lcake-kit-business-reviews',
 			'tabs'           => 'lcake-kit-tab',
 			'accordion'      => 'lcake-kit-accordion or lcake-kit-faq',
 			'toggle'         => 'lcake-kit-accordion',
@@ -441,8 +441,9 @@ class LCAKE_Mcp_Widget_Guide {
 
 	/**
 	 * Pro widget (short name, as used in the site plans) => the free widget
-	 * to use instead when LC Addons Kit Pro is not installed. Empty means
-	 * there is no free equivalent: the section's note explains the fallback.
+	 * to use instead when LC Addons Kit Pro is not installed (short name, or
+	 * the full name when it is not "lcake-kit-*"). Empty means there is no
+	 * free equivalent: the section's note explains the fallback.
 	 *
 	 * @var array<string, string>
 	 */
@@ -459,9 +460,9 @@ class LCAKE_Mcp_Widget_Guide {
 		'price-menu'          => 'feature-list',
 		'interactive-card'    => 'image-box',
 		'image-hover'         => 'image-box',
-		'stacked-cards'       => 'testimonial',
-		'google-reviews'      => 'testimonial',
-		'yelp-reviews'        => 'testimonial',
+		'stacked-cards'       => 'lcake_kit_testimonial',
+		'google-reviews'      => 'lcake_kit_testimonial',
+		'yelp-reviews'        => 'lcake_kit_testimonial',
 		'evergreen-countdown' => 'countdown-timer',
 		'coupon'              => 'cta-box',
 		'masonry-gallery'     => 'filterable-gallery',
@@ -505,10 +506,11 @@ class LCAKE_Mcp_Widget_Guide {
 			return $pro;
 		}
 		$free = isset( self::FREE_FALLBACKS[ $key ] ) ? self::FREE_FALLBACKS[ $key ] : '';
-		if ( '' !== $free && self::is_installed( self::FREE_PREFIX . $free ) ) {
-			return self::FREE_PREFIX . $free;
+		if ( '' === $free ) {
+			return null;
 		}
-		return null;
+		$free = 0 === strpos( $free, 'lcake' ) ? $free : self::FREE_PREFIX . $free;
+		return self::is_installed( $free ) ? $free : null;
 	}
 
 	/**

@@ -14,6 +14,12 @@ class LCAKE_Mcp_Widget_Types {
 	const PREFIX = 'lcake-kit-';
 
 	/**
+	 * Free widgets registered under another name (the Testimonial widget
+	 * uses underscores).
+	 */
+	const EXTRA = array( 'lcake_kit_testimonial' );
+
+	/**
 	 * @return array<string, array{class: string, file: string}>
 	 */
 	public static function get() {
@@ -27,7 +33,7 @@ class LCAKE_Mcp_Widget_Types {
 
 		$out = array();
 		foreach ( \Elementor\Plugin::$instance->widgets_manager->get_widget_types() as $name => $instance ) {
-			if ( 0 !== strpos( (string) $name, self::PREFIX ) ) {
+			if ( 0 !== strpos( (string) $name, self::PREFIX ) && ! in_array( (string) $name, self::EXTRA, true ) ) {
 				continue;
 			}
 			$class = get_class( $instance );
