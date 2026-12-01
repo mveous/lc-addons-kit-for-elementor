@@ -6,12 +6,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The LC Addons Kit widgets registered with Elementor on this site
- * (type => class and file), for the MCP server. Only the free plugin's
- * "lcake-kit-*" widgets: Pro runs its own MCP server with its own list.
+ * (type => class and file), for the MCP server: the free plugin's "LC Kit"
+ * widgets and its "LC Header & Footer Kit" widgets (site logo, nav menu,
+ * copyright...). Pro runs its own MCP server with its own list.
  */
 class LCAKE_Mcp_Widget_Types {
 
 	const PREFIX = 'lcake-kit-';
+
+	const HEADER_FOOTER_PREFIX = 'lc-header-footer-';
 
 	/**
 	 * Free widgets registered under another name (the Testimonial widget
@@ -33,7 +36,8 @@ class LCAKE_Mcp_Widget_Types {
 
 		$out = array();
 		foreach ( \Elementor\Plugin::$instance->widgets_manager->get_widget_types() as $name => $instance ) {
-			if ( 0 !== strpos( (string) $name, self::PREFIX ) && ! in_array( (string) $name, self::EXTRA, true ) ) {
+			$name = (string) $name;
+			if ( 0 !== strpos( $name, self::PREFIX ) && 0 !== strpos( $name, self::HEADER_FOOTER_PREFIX ) && ! in_array( $name, self::EXTRA, true ) ) {
 				continue;
 			}
 			$class = get_class( $instance );

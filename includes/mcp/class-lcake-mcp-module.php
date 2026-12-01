@@ -190,6 +190,7 @@ class LCAKE_Mcp_Module {
 				new LCAKE_Mcp_Get_Page_Tree_Ability(),
 				new LCAKE_Mcp_Validate_Tree_Ability(),
 				new LCAKE_Mcp_Preview_Page_Ability(),
+				new LCAKE_Mcp_List_Menus_Ability(),
 			);
 
 			if ( static::are_mutations_enabled() ) {
@@ -219,6 +220,7 @@ class LCAKE_Mcp_Module {
 				$this->abilities[] = new LCAKE_Mcp_Assign_Category_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Assign_Tags_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Set_Featured_Image_Ability();
+				$this->abilities[] = new LCAKE_Mcp_Save_Menu_Ability();
 			}
 		}
 
@@ -281,7 +283,7 @@ class LCAKE_Mcp_Module {
 				'For each design component: lc-addons-kit-map-design-to-lc-widgets (or search-widgets) to pick the widget, then get-widget-details / get-widget-styles-schema / get-widget-responsive-schema to verify it can do what the design needs. Show the user the mapping and why.',
 				'To rebuild an HTML design: lc-addons-kit-analyze-html, then lc-addons-kit-convert-html-to-elementor (native containers and widgets, FAQ/pricing become LC widgets), create-page as draft, save-page with the returned elements, then validate-elementor-tree and preview-page. Tell the user what not_converted lists (forms, scripts, svg, gradients).',
 				'Make it WORK, not just look right: forms, signups, bookings and shops need a plugin behind them. For every form/signup/booking/shop part, call lc-addons-kit-get-integration-options, then ASK THE USER which option they want (and which email receives messages); never pick a plugin, form or email address yourself. Then create-form (Mveous or Contact Form 7) or list-forms, and place it with insert-form. For gradients, SVG, video and icons use the converter and upload-svg; for effects no widget can do use add-custom-css; never copy scripts, use LC widgets (see javascript.suggested_replacements).',
-				'A WHOLE WEBSITE always includes a header and a footer: build them with lc-addons-kit-create-header-footer (type "header", then "footer"; LC Kit\'s own Header / Footer post type, no Elementor Pro needed) and fill each with save-page using the returned header_footer_id. Header = logo or site title, menu linking the pages, a call-to-action button. Footer = short about text, link columns, contact details, copyright.',
+				'A WHOLE WEBSITE always includes a header and a footer: build them with lc-addons-kit-create-header-footer (type "header", then "footer"; LC Kit\'s own Header / Footer post type, no Elementor Pro needed) and fill each with save-page using the returned header_footer_id. First save-menu with the pages you built. Header = lc-header-footer-site-logo, lc-header-footer-nav-menu {"menu": menu_id}, a call-to-action button. Footer = short about text, link columns, contact details, lc-header-footer-copyright-text.',
 				'Everything you build starts as a draft, so nothing is public by accident. The user may be chatting with you in a plain chat window with no admin access, so do it all from here: when the pages, header and footer are built, tell the user what you made in two or three lines and ask once: "Shall I publish it now?" Only after they clearly say yes call lc-addons-kit-publish-content ONCE with every id (pages, header, footer) and confirm_publish true, then give them the live links. If publishing is switched off by the site owner the tool says so: then give the edit links instead. Deleting also needs the user\'s yes (confirm_delete). Call lc-addons-kit-get-website-capabilities to see what is allowed.',
 				'Talk to the user in plain words: no tool names, no JSON. Ask only what changes the result (for example which form plugin to use).',
 				'To EDIT an existing page: lc-addons-kit-list-pages to find the post_id, lc-addons-kit-get-page-tree for element_ids, then update-widget-settings / update-element / move-element / duplicate-element / delete-element, and finish with lc-addons-kit-validate-elementor-tree and lc-addons-kit-preview-page. Change only what was asked; leave other sections untouched.',
