@@ -27,6 +27,20 @@ Free Elementor widgets, a Header & Footer Builder with display conditions, WooCo
 * **WooCommerce Ready**: Product grids, carousels, single-product parts, cart and checkout widgets.
 * **Form Styling**: Style Contact Form 7, WPForms, Gravity Forms, Ninja Forms, Fluent Forms, weForms, Formstack and Typeform from Elementor.
 * **Responsive**: Every widget includes desktop, tablet and mobile controls.
+* **Build with Claude (MCP)**: Connect Claude and ask it to build or edit Elementor pages, headers and footers with LC Kit widgets.
+
+---
+
+### Build pages with Claude (MCP)
+
+LC Addons Kit includes an MCP (Model Context Protocol) server. Connect Claude (claude.ai, Claude Desktop or Claude Code) and describe the page you want. Claude builds it as a draft with real, editable Elementor containers and LC Kit widgets.
+
+* **Connect in minutes**: Go to **LC Kit > MCP**. Paste the server URL into Claude's custom connector and approve access in WordPress, or download a file that sets up Claude Desktop and Claude Code for you.
+* **You stay in control**: Claude can only read your site until you turn on "Let AI Edit Content". Everything it builds starts as a draft, and publishing needs your yes in the chat.
+* **Safe edits**: Every change keeps a revision, deleting only moves items to the trash, and the MCP screen lists recent AI changes.
+* **Turn it off any time**: Switch off the MCP server or disconnect an assistant from the MCP screen.
+
+The MCP server needs WordPress 6.9 or newer (for the Abilities API) and an Elementor version that includes the MCP adapter. Claude on the web needs your site on a public HTTPS address. LC Addons Kit Pro adds ChatGPT, Cursor, Codex and more AI assistants.
 
 ---
 
@@ -155,9 +169,10 @@ LC Addons Kit for Elementor Pro is a separate plugin that runs alongside this fr
 ✅ **Widget Manager (turn unused widgets off)**: Available
 ✅ **WooCommerce widgets (product grids, cart & checkout)**: Available
 ✅ **Form styling (Contact Form 7, WPForms, Gravity Forms & more)**: Available
+✅ **AI Website Builder with Claude (MCP)**: Available
 ✅ **Community support on WordPress.org**: Available
 ❌ **Pro-only widgets**: Pro Only
-❌ **AI Website Builder (build pages with Claude or ChatGPT)**: Pro Only
+❌ **AI Website Builder with ChatGPT, Cursor, Codex & more**: Pro Only
 ❌ **Popups (open any template with Popup Trigger)**: Pro Only
 ❌ **Dynamic tags (ACF fields & WooCommerce prices)**: Pro Only
 ❌ **Extra options for free widgets (filters, hover effects, autoplay & more)**: Pro Only
@@ -170,7 +185,7 @@ LC Addons Kit for Elementor Pro is a separate plugin that runs alongside this fr
 ✅ **Media**: Advanced Slider, Masonry Gallery, Logo Carousel, Google Maps Pro
 ✅ **Creative**: Image Hotspot, Image Hover, Interactive Card, Interactive Links, Stacked Cards, Circle Menu, Unfold, Table of Contents
 ✅ **Marketing & Social**: Notification Bar, Evergreen Countdown, Coupon, WhatsApp Chat, Google Reviews, Yelp Reviews, Advanced Search
-✅ **AI Website Builder**: Connect Claude or ChatGPT over MCP to build and edit pages, headers and footers as drafts
+✅ **AI Website Builder**: Connect Claude, ChatGPT, Cursor, Codex or any MCP client to build and edit pages, headers and footers as drafts, using every Pro widget
 ✅ **Popups**: Open any Elementor template as a popup from any element
 ✅ **Dynamic tags**: ACF field values and WooCommerce prices
 ✅ **Extra options for free widgets**: Post Grid filtering & Reveal More, Advanced Data Table from live data, Countdown Timer expiry actions, Fancy Text typewriter, Button & Icon Box hover effects, Image Accordion autoplay, Image Comparison auto demo
@@ -230,13 +245,28 @@ Yes. All widgets include responsive controls for desktop, tablet and mobile.
 
 Some widgets need a third-party plugin to work, such as WooCommerce, Contact Form 7, WPForms, Gravity Forms, BetterDocs or Better Payment. Install and activate the matching plugin.
 
+= Can I use Claude to build pages with LC Addons Kit? =
+
+Yes. The free plugin includes an MCP server for Claude. Go to **LC Kit > MCP** to connect it. Claude can then build and edit Elementor pages with LC Kit widgets, create headers and footers, and read your site content. It needs WordPress 6.9 or newer.
+
+= Can I use ChatGPT or other AI assistants? =
+
+Yes, with LC Addons Kit for Elementor Pro. Pro adds ChatGPT, Cursor, Codex and any MCP client.
+
 = What does LC Addons Kit for Elementor Pro add? =
 
-Pro adds many more widgets, an AI Website Builder that works with Claude or ChatGPT, Popups, dynamic tags for ACF and WooCommerce, and extra options for free widgets. See the Free v/s Pro comparison above or [view Pro pricing](https://mveous.com/products/lc-addons-kit-for-elementor-pro/).
+Pro adds many more widgets, an AI Website Builder that also works with ChatGPT and other assistants, Popups, dynamic tags for ACF and WooCommerce, and extra options for free widgets. See the Free v/s Pro comparison above or [view Pro pricing](https://mveous.com/products/lc-addons-kit-for-elementor-pro/).
 
 = Is this plugin compatible with other page builders? =
 
 No. This plugin is built for Elementor and requires Elementor to be installed and active.
+
+== External services ==
+
+The MCP feature does not send any data to outside services on its own. It only works when you connect an AI assistant yourself:
+
+* **Claude (Anthropic)**: When you connect Claude on the MCP screen, Claude sends requests to your site's MCP address (/wp-json/lc-addons-kit/mcp) to read and, if you allow it, edit your content. What Claude reads is handled under Anthropic's terms: [Terms of Service](https://www.anthropic.com/legal/consumer-terms), [Privacy Policy](https://www.anthropic.com/legal/privacy). Nothing is sent until you connect Claude, and you can disconnect it at any time.
+* **Claude Desktop setup file**: The optional setup file runs `npx mcp-remote` on your own computer, which downloads the mcp-remote package from the npm registry ([npm Terms](https://docs.npmjs.com/policies/terms), [npm Privacy](https://docs.npmjs.com/policies/privacy)). Your website does not contact npm.
 
 == Screenshots ==
 
@@ -258,6 +288,9 @@ This plugin bundles the following libraries:
 * jquery.event.move - WTFPL - https://github.com/stephband/jquery.event.move
 
 == Changelog ==
+
+= 1.3.0 =
+* Added an MCP server so Claude can build and edit Elementor pages, headers and footers with LC Kit widgets.
 
 = 1.2.2 =
 * Compatible with LC Addons Kit for Elementor Pro.
