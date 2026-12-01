@@ -263,6 +263,8 @@ div[class*="notice-"] {
 .lcake-connect-guide a { font-weight: 600; }
 .lcake-connect-guide, .lcake-connect-note { line-height: 1.6; }
 .lcake-connect-note { margin: 12px 0 18px; color: var(--lcake-muted); }
+.lcake-connect-pro { border-style: dashed; background: transparent; }
+.lcake-connect-pro p { margin: 0 0 12px; color: var(--lcake-muted); }
 .lcake-site-form {
 	display: grid;
 	gap: 12px;

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Provides a user-friendly, interactive control center for managing MCP connections:
  * - Direct AI setup prompt generation and manual configuration instructions.
- * - Multi-client wizard (Claude Code, Claude Desktop, Cursor, Codex, Custom HTTP).
+ * - Multi-client wizard (Claude Code, Claude Desktop).
  * - Real-time Application Password credential generator without page reload.
  * - Active connections manager with 1-click credential revocation.
  * - Interactive connection verification with test query suggestions and response validator.
@@ -222,9 +222,9 @@ class LCAKE_Mcp_Admin_Page {
 		self::save_user_consent( $user_id, true );
 
 		$clients = self::get_clients();
-		$client  = isset( $_POST['lcake_mcp_client'] ) ? sanitize_key( wp_unslash( $_POST['lcake_mcp_client'] ) ) : 'other';
+		$client  = isset( $_POST['lcake_mcp_client'] ) ? sanitize_key( wp_unslash( $_POST['lcake_mcp_client'] ) ) : 'claude-code';
 		if ( ! isset( $clients[ $client ] ) ) {
-			$client = 'other';
+			$client = 'claude-code';
 		}
 
 		$result = WP_Application_Passwords::create_new_application_password(
@@ -730,7 +730,7 @@ class LCAKE_Mcp_Admin_Page {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function get_clients() {
-		return array(
+		$clients = array(
 			'claude-code'    => array(
 				'label'       => __( 'Claude Code', 'lc-addons-kit-for-elementor' ),
 				'icon'        => 'dashicons-terminal',
@@ -754,36 +754,43 @@ class LCAKE_Mcp_Admin_Page {
 					__( 'Windows', 'lc-addons-kit-for-elementor' ) => '%APPDATA%\\Claude\\claude_desktop_config.json',
 				),
 			),
-			'cursor'         => array(
-				'label'       => __( 'Cursor', 'lc-addons-kit-for-elementor' ),
-				'icon'        => 'dashicons-editor-code',
-				'badge'       => 'IDE / Editor',
-				'format'      => 'cursor',
-				'intro'       => __( 'Cursor connects natively over HTTP. Add to your project settings or global Cursor settings.', 'lc-addons-kit-for-elementor' ),
-				'paths'       => array(
-					__( 'Project', 'lc-addons-kit-for-elementor' ) => '.cursor/mcp.json',
-					__( 'Global', 'lc-addons-kit-for-elementor' )  => '~/.cursor/mcp.json',
+		);
+
+		/**
+		 * Desktop and terminal AI apps the setup wizard knows. The free
+		 * plugin ships Claude Code and Claude Desktop; LC Addons Kit Pro
+		 * adds Cursor, Codex and any HTTP client.
+		 *
+		 * @param array $clients
+		 */
+		return (array) apply_filters( 'lcake/mcp/clients', $clients );
+	}
+
+	/**
+	 * Web AI assistants shown on the Connect tab. They log in with OAuth,
+	 * so each one must also be allowed in LCAKE_Mcp_OAuth::allowed_redirect_hosts().
+	 * The free plugin ships Claude; LC Addons Kit Pro adds ChatGPT and others.
+	 *
+	 * @return array<string, array{label:string, steps:string[], guide_url:string, guide_label:string}>
+	 */
+	public static function get_providers() {
+		$providers = array(
+			'claude' => array(
+				'label'       => __( 'Claude', 'lc-addons-kit-for-elementor' ),
+				'steps'       => array(
+					__( 'Open Customize, then Connectors. Choose Add and select the custom web connector option.', 'lc-addons-kit-for-elementor' ),
+					__( 'Name it LC Kit MCP and paste the server URL.', 'lc-addons-kit-for-elementor' ),
+					__( 'Choose Sign in now and Register automatically when asked for OAuth settings. Add the connector and approve access in WordPress.', 'lc-addons-kit-for-elementor' ),
 				),
-			),
-			'codex'          => array(
-				'label'       => __( 'Codex CLI', 'lc-addons-kit-for-elementor' ),
-				'icon'        => 'dashicons-media-code',
-				'badge'       => 'TOML',
-				'format'      => 'toml',
-				'intro'       => __( 'Add this to your Codex configuration file. Exact keys can vary based on your Codex version.', 'lc-addons-kit-for-elementor' ),
-				'paths'       => array(
-					__( 'All platforms', 'lc-addons-kit-for-elementor' ) => '~/.codex/config.toml',
-				),
-			),
-			'other'          => array(
-				'label'       => __( 'Custom HTTP', 'lc-addons-kit-for-elementor' ),
-				'icon'        => 'dashicons-admin-site-alt3',
-				'badge'       => 'Generic',
-				'format'      => 'curl',
-				'intro'       => __( 'Any MCP client supporting HTTP transport with HTTP Basic Authentication can connect using this endpoint.', 'lc-addons-kit-for-elementor' ),
-				'paths'       => array(),
+				'guide_url'   => 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
+				'guide_label' => __( 'Claude setup guide', 'lc-addons-kit-for-elementor' ),
 			),
 		);
+
+		/**
+		 * @param array $providers
+		 */
+		return (array) apply_filters( 'lcake/mcp/providers', $providers );
 	}
 
 	/**
@@ -954,7 +961,7 @@ class LCAKE_Mcp_Admin_Page {
 		if ( '' === $token ) {
 			?>
 			<p class="lcake-connect-help">
-				<?php esc_html_e( 'Use the Connect tab to set up Claude or ChatGPT with OAuth.', 'lc-addons-kit-for-elementor' ); ?>
+				<?php esc_html_e( 'Use the Connect tab to set up Claude with OAuth.', 'lc-addons-kit-for-elementor' ); ?>
 			</p>
 			<?php
 			return;
@@ -1057,7 +1064,7 @@ class LCAKE_Mcp_Admin_Page {
 			<header class="lcake-kit-header">
 				<div class="lcake-kit-header-text">
 					<h1><?php esc_html_e( 'LC Kit MCP', 'lc-addons-kit-for-elementor' ); ?></h1>
-					<p><?php esc_html_e( 'Connect AI assistants to discover, inspect, and build with LC Kit widgets', 'lc-addons-kit-for-elementor' ); ?></p>
+					<p><?php esc_html_e( 'Connect Claude to discover, inspect, and build with LC Kit widgets', 'lc-addons-kit-for-elementor' ); ?></p>
 				</div>
 			</header>
 
@@ -1096,32 +1103,32 @@ class LCAKE_Mcp_Admin_Page {
 							</div>
 						</div>
 
-						<p class="lcake-connect-note"><?php esc_html_e( 'Enable the MCP server in Server Control. Both assistants need a publicly reachable HTTPS URL. Paste the URL into your assistant, then sign in to WordPress and approve access.', 'lc-addons-kit-for-elementor' ); ?></p>
+						<p class="lcake-connect-note"><?php esc_html_e( 'Enable the MCP server in Server Control. Web assistants need a publicly reachable HTTPS URL. Paste the URL into your assistant, then sign in to WordPress and approve access.', 'lc-addons-kit-for-elementor' ); ?></p>
 
 						<div class="lcake-connect-grid">
-							<section class="lcake-connect-guide">
-								<h3><?php esc_html_e( 'Claude', 'lc-addons-kit-for-elementor' ); ?></h3>
-								<ol>
-									<li><?php esc_html_e( 'Open Customize, then Connectors. Choose Add and select the custom web connector option.', 'lc-addons-kit-for-elementor' ); ?></li>
-									<li><?php esc_html_e( 'Name it LC Kit MCP and paste the server URL.', 'lc-addons-kit-for-elementor' ); ?></li>
-									<li><?php esc_html_e( 'Choose Sign in now and Register automatically when asked for OAuth settings. Add the connector and approve access in WordPress.', 'lc-addons-kit-for-elementor' ); ?></li>
-								</ol>
-								<a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Claude setup guide', 'lc-addons-kit-for-elementor' ); ?></a>
-							</section>
+							<?php foreach ( self::get_providers() as $provider ) : ?>
+								<section class="lcake-connect-guide">
+									<h3><?php echo esc_html( $provider['label'] ); ?></h3>
+									<ol>
+										<?php foreach ( (array) $provider['steps'] as $step ) : ?>
+											<li><?php echo esc_html( $step ); ?></li>
+										<?php endforeach; ?>
+									</ol>
+									<?php if ( ! empty( $provider['guide_url'] ) ) : ?>
+										<a href="<?php echo esc_url( $provider['guide_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $provider['guide_label'] ); ?></a>
+									<?php endif; ?>
+								</section>
+							<?php endforeach; ?>
 
-							<section class="lcake-connect-guide">
-								<h3><?php esc_html_e( 'ChatGPT', 'lc-addons-kit-for-elementor' ); ?></h3>
-								<ol>
-									<li><?php esc_html_e( 'On ChatGPT web, open Plugins, select the plus button, and choose Add custom MCP server.', 'lc-addons-kit-for-elementor' ); ?></li>
-									<li><?php esc_html_e( 'Name it LC Kit MCP and paste the server URL.', 'lc-addons-kit-for-elementor' ); ?></li>
-									<li><?php esc_html_e( 'Choose OAuth with dynamic client registration. Connect and approve access in WordPress when prompted.', 'lc-addons-kit-for-elementor' ); ?></li>
-								</ol>
-								<a href="https://developers.openai.com/api/docs/guides/custom-mcp-server" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'ChatGPT setup guide', 'lc-addons-kit-for-elementor' ); ?></a>
+							<section class="lcake-connect-guide lcake-connect-pro">
+								<h3><?php esc_html_e( 'More assistants', 'lc-addons-kit-for-elementor' ); ?></h3>
+								<p><?php esc_html_e( 'LC Addons Kit Pro also connects ChatGPT, Cursor, Codex and any MCP client, with more AI assistants coming.', 'lc-addons-kit-for-elementor' ); ?></p>
+								<a href="<?php echo esc_url( LCAKE_EAK_PRO_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get LC Addons Kit Pro', 'lc-addons-kit-for-elementor' ); ?></a>
 							</section>
 						</div>
 
 						<?php if ( 'https' !== wp_parse_url( $endpoint, PHP_URL_SCHEME ) ) : ?>
-							<p class="lcake-connect-note"><?php esc_html_e( 'This server URL uses HTTP. Use a public HTTPS address before connecting Claude or ChatGPT.', 'lc-addons-kit-for-elementor' ); ?></p>
+							<p class="lcake-connect-note"><?php esc_html_e( 'This server URL uses HTTP. Use a public HTTPS address before connecting Claude on the web.', 'lc-addons-kit-for-elementor' ); ?></p>
 						<?php endif; ?>
 						<?php if ( ! get_option( 'permalink_structure' ) ) : ?>
 							<p class="lcake-connect-note"><?php esc_html_e( 'In WordPress Settings, open Permalinks and select Post name to enable OAuth discovery.', 'lc-addons-kit-for-elementor' ); ?></p>

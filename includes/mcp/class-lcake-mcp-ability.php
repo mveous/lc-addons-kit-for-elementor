@@ -290,7 +290,7 @@ abstract class LCAKE_Mcp_Ability {
 				);
 			}
 
-			// A connection approved as read-only (for example ChatGPT) cannot change anything.
+			// A connection approved as read-only cannot change anything.
 			if ( ! LCAKE_Mcp_OAuth::edit_allowed() ) {
 				return new \WP_Error(
 					'read_only_connection',
