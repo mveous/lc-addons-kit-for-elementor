@@ -321,6 +321,13 @@ abstract class LCAKE_Mcp_Ability {
 			}
 		}
 
+		if ( $is_mutating ) {
+			$cleared = LCAKE_Mcp_Cache::after_change( $input, $result );
+			if ( $cleared && is_array( $result ) ) {
+				$result['cache_cleared'] = $cleared;
+			}
+		}
+
 		return $result;
 	}
 

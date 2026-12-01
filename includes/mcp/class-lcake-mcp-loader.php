@@ -46,6 +46,7 @@ final class LCAKE_Mcp_Loader {
 		return array(
 			'class-lcake-mcp-widget-types.php',
 			'class-lcake-mcp-security.php',
+			'class-lcake-mcp-cache.php',
 			'class-lcake-mcp-oauth.php',
 			'class-lcake-mcp-ability.php',
 			'class-lcake-mcp-schema-builder.php',
