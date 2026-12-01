@@ -1,0 +1,53 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The LC Addons Kit widgets registered with Elementor on this site
+ * (type => class and file), for the MCP server. Only the free plugin's
+ * "lcake-kit-*" widgets: Pro runs its own MCP server with its own list.
+ */
+class LCAKE_Mcp_Widget_Types {
+
+	const PREFIX = 'lcake-kit-';
+
+	/**
+	 * @return array<string, array{class: string, file: string}>
+	 */
+	public static function get() {
+		static $cache = null;
+		if ( null !== $cache ) {
+			return $cache;
+		}
+		if ( ! class_exists( '\Elementor\Plugin' ) || ! isset( \Elementor\Plugin::$instance ) || ! \Elementor\Plugin::$instance->widgets_manager ) {
+			return array();
+		}
+
+		$out = array();
+		foreach ( \Elementor\Plugin::$instance->widgets_manager->get_widget_types() as $name => $instance ) {
+			if ( 0 !== strpos( (string) $name, self::PREFIX ) ) {
+				continue;
+			}
+			$class = get_class( $instance );
+			try {
+				$file = ( new ReflectionClass( $class ) )->getFileName();
+			} catch ( ReflectionException $e ) {
+				$file = '';
+			}
+			if ( $file ) {
+				$out[ $name ] = array(
+					'class' => $class,
+					'file'  => $file,
+				);
+			}
+		}
+
+		// Cache only a filled list: asked too early, Elementor may not have registered widgets yet.
+		if ( $out ) {
+			$cache = $out;
+		}
+		return $out;
+	}
+}
