@@ -191,6 +191,11 @@
 	dashboard.querySelector( '[data-mcp-copy]' )?.addEventListener( 'click', function () {
 		lcakeCopyText( document.getElementById( 'lcake-endpoint-input' ).value, this );
 	} );
+	dashboard.querySelectorAll( '[data-mcp-copy-target]' ).forEach( function ( button ) {
+		button.addEventListener( 'click', function () {
+			lcakeCopyText( document.getElementById( button.dataset.mcpCopyTarget ).value, button );
+		} );
+	} );
 	dashboard.querySelectorAll( '[data-mcp-revoke]' ).forEach( function ( button ) {
 		button.addEventListener( 'click', function () {
 			lcakeRevokeConnection( button.dataset.mcpRevoke );

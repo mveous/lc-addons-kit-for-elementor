@@ -1103,6 +1103,16 @@ class LCAKE_Mcp_Admin_Page {
 							</div>
 						</div>
 
+						<div class="lcake-endpoint-box">
+							<label for="lcake-claude-code-input"><?php esc_html_e( 'Claude Code: run this command in your terminal, then type /mcp in Claude Code and sign in to WordPress.', 'lc-addons-kit-for-elementor' ); ?></label>
+							<div class="lcake-endpoint-input-wrap">
+								<input type="text" readonly value="<?php echo esc_attr( 'claude mcp add --transport http --scope user lc-addons-kit ' . $endpoint ); ?>" id="lcake-claude-code-input" />
+								<button type="button" class="button" data-mcp-copy-target="lcake-claude-code-input">
+									<?php esc_html_e( 'Copy command', 'lc-addons-kit-for-elementor' ); ?>
+								</button>
+							</div>
+						</div>
+
 						<p class="lcake-connect-note"><?php esc_html_e( 'Enable the MCP server in Server Control. Web assistants need a publicly reachable HTTPS URL. Paste the URL into your assistant, then sign in to WordPress and approve access.', 'lc-addons-kit-for-elementor' ); ?></p>
 
 						<div class="lcake-connect-grid">
