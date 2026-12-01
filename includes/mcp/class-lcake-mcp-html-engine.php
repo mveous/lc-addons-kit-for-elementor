@@ -398,11 +398,11 @@ class LCAKE_Mcp_Html_Engine {
 	private function js_replacements( $js ) {
 		$map = array(
 			array( '/IntersectionObserver|scroll/i', 'scroll animations', 'Elementor entrance animation (Advanced, Motion Effects) on the element' ),
-			array( '/setInterval|setTimeout|countdown|deadline/i', 'timer or counter', 'Elementor counter widget for numbers; lcake-pro-kit-evergreen-countdown for a countdown' ),
-			array( '/slider|carousel|swiper|slick/i', 'slider or carousel', 'lcake-pro-kit-advanced-slider (hero or slides), lcake-pro-kit-logo-carousel, lcake-pro-kit-post-carousel' ),
-			array( '/\btabs?\b|data-tab/i', 'tabs', 'lcake-pro-kit-advanced-tabs' ),
-			array( '/accordion|collapse|faq/i', 'accordion', 'lcake-pro-kit-advanced-accordion' ),
-			array( '/modal|popup|lightbox/i', 'popup or lightbox', 'the LC popup trigger on a button, or the LC gallery for a lightbox' ),
+			array( '/setInterval|setTimeout|countdown|deadline/i', 'timer or counter', 'lcake-kit-funfact for numbers; lcake-kit-countdown-timer for a countdown' ),
+			array( '/slider|carousel|swiper|slick/i', 'slider or carousel', 'lcake-kit-testimonial for quote sliders, lcake-kit-filterable-gallery for images, lcake-kit-post-grid for posts' ),
+			array( '/\btabs?\b|data-tab/i', 'tabs', 'lcake-kit-tab' ),
+			array( '/accordion|collapse|faq/i', 'accordion', 'lcake-kit-faq or lcake-kit-accordion' ),
+			array( '/modal|popup|lightbox/i', 'popup or lightbox', 'the LC gallery (lcake-kit-filterable-gallery) for a lightbox' ),
 			array( '/classList\.toggle|hamburger|menu/i', 'mobile menu', 'the theme header or an Elementor menu; do not rebuild it from widgets' ),
 			array( '/addEventListener\(\s*["\']submit|onsubmit|fetch\(|XMLHttpRequest/i', 'form submission', 'a form plugin: call get-integration-options for contact_form and ask the user' ),
 		);
@@ -1419,7 +1419,9 @@ class LCAKE_Mcp_Html_Engine {
 				}
 			}
 			if ( count( $items ) >= 2 ) {
-				$w = $this->widget( LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . 'advanced-accordion', array( 'allow_multiple_open' => false, 'default_active' => 0, 'items' => $items ) );
+				$w = LCAKE_Mcp_Widget_Guide::is_installed( LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . 'advanced-accordion' )
+					? $this->widget( LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . 'advanced-accordion', array( 'allow_multiple_open' => false, 'default_active' => 0, 'items' => $items ) )
+					: $this->widget( LCAKE_Mcp_Widget_Guide::FREE_PREFIX . 'faq', array( 'lc_faq_content_items' => $items ) );
 				if ( $w ) {
 					return $w;
 				}
@@ -1427,7 +1429,7 @@ class LCAKE_Mcp_Html_Engine {
 		}
 
 		// Pricing: 2-4 repeated cards with a price-looking line and a list.
-		if ( false !== strpos( $hint, 'pric' ) || false !== strpos( $hint, 'plan' ) ) {
+		if ( ( false !== strpos( $hint, 'pric' ) || false !== strpos( $hint, 'plan' ) ) && LCAKE_Mcp_Widget_Guide::is_installed( LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . 'pricing-grid' ) ) {
 			$cards = $this->repeated_cards( $el );
 			if ( count( $cards ) >= 2 && count( $cards ) <= 4 ) {
 				$plans = array();

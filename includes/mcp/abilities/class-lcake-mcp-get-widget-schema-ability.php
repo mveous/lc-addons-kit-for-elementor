@@ -31,7 +31,7 @@ class LCAKE_Mcp_Get_Widget_Schema_Ability extends LCAKE_Mcp_Ability {
 			'properties' => array(
 				'widget_type' => array(
 					'type'        => 'string',
-					'description' => 'Widget type identifier from lc-addons-kit/list-widgets, e.g. "lcake-pro-kit-pricing-grid" or "heading".',
+					'description' => 'Widget type identifier from lc-addons-kit/list-widgets, e.g. "lcake-kit-pricing-table" or "heading".',
 				),
 				'include_style' => array(
 					'type'        => 'boolean',

@@ -69,7 +69,7 @@ class LCAKE_Mcp_Get_Build_Guide_Ability extends LCAKE_Mcp_Ability {
 			'6. Rows of cards: add a nested row container (direction "row", wrap true) and give each child widget _element_width "initial" plus _element_custom_width {"unit":"%","size":31.5} (3 per row).',
 			'7. Re-check the result: fix anything off with lc-addons-kit-update-widget-settings (needs the element_id returned at insert time).',
 			'7b. If the user supplied an HTML design: lc-addons-kit-analyze-html, then lc-addons-kit-convert-html-to-elementor, create-page (draft) and save-page instead of steps 4-5; then improve sections with LC widgets (search-widgets). Finish with lc-addons-kit-validate-elementor-tree.',
-			'7c. CLONING / COPYING AN EXISTING WEBSITE (mandatory): (a) list the original\'s page types: home, inner pages, blog/archive, single post, 404. (b) Create ONE header and ONE footer with lc-addons-kit-create-header-footer (condition entire_site) and fill them from the original\'s header/footer (convert-html-to-elementor returns them separately as "header" and "footer"); never put the header or footer inside a page. (c) Rebuild every page with lc-addons-kit-convert-html-to-elementor then replace what is left with LC widgets (search-widgets): menus = lcake-kit-simple-menu, FAQ = lcake-pro-kit-advanced-accordion, pricing = lcake-pro-kit-pricing-grid, tabs = lcake-pro-kit-advanced-tabs, logos = lcake-pro-kit-logo-carousel, testimonials/reviews/team/features with the matching LC widget. (d) Blog / archive / category / news pages: create a page for them and use the LIVE lcake-kit-post-grid (or lcake-pro-kit-blog-posts / post-list / post-carousel) widget so real posts show, plus lcake-kit-breadcrumbs; single post pages use related-posts. Never copy post cards as static text. (e) Use core Elementor widgets only when no LC widget fits, and say which ones in the final summary.',
+			'7c. CLONING / COPYING AN EXISTING WEBSITE (mandatory): (a) list the original\'s page types: home, inner pages, blog/archive, single post, 404. (b) Create ONE header and ONE footer with lc-addons-kit-create-header-footer (condition entire_site) and fill them from the original\'s header/footer (convert-html-to-elementor returns them separately as "header" and "footer"); never put the header or footer inside a page. (c) Rebuild every page with lc-addons-kit-convert-html-to-elementor then replace what is left with LC widgets (search-widgets): menus = lcake-kit-simple-menu, FAQ = lcake-kit-faq, pricing = lcake-kit-pricing-table, tabs = lcake-kit-tab, testimonials/reviews/team/features with the matching LC widget. (d) Blog / archive / category / news pages: create a page for them and use the LIVE lcake-kit-post-grid widget so real posts show, plus lcake-kit-breadcrumbs. Never copy post cards as static text. (e) Use core Elementor widgets only when no LC widget fits, and say which ones in the final summary.',
 			'8. Finish: tell the user in two or three plain lines what you built, then ask once "Shall I publish it now?". Only after a clear yes, call lc-addons-kit-publish-content ONCE with the ids of all pages, the header and the footer and confirm_publish true, then give the live links. Then list what they still need to do (install plugins, add API keys, replace placeholder images). If publishing is switched off, give the edit links instead.',
 		);
 	}
@@ -84,9 +84,9 @@ class LCAKE_Mcp_Get_Build_Guide_Ability extends LCAKE_Mcp_Ability {
 			'Header and footer ALWAYS go in LC Kit\'s Header / Footer templates (create-header-footer), never inside page content, also when cloning a site. Archive/blog listings ALWAYS use a live LC post widget, never static copies. A clone that uses core Elementor widgets where an LC widget fits is wrong.',
 			'Never use the Elementor "html" widget for content or layout, and never paste the whole design into it. Build real containers and widgets.',
 			'Match the user\'s content, section order, copy and colours. Do not invent facts, prices, phone numbers, addresses or API keys; use clearly marked placeholders and list them for the user.',
-			'Plugin widgets without Style controls (timeline, pricing-grid, accordion, tabs, progress-circle) use the plugin accent colour (blue #3b82f6). Pick a palette around it, or tell the user the accent can be changed with a CSS variable. Widgets with Style controls (notification-bar, chart colour, core widgets) take exact colours.',
+			'Set colours with each widget\'s own Style controls (see get-widget-schema with include_style true).',
 			'Images: no upload tool exists. Use image URLs the user gave, files already on the site (/wp-content/uploads/...), or skip the image widget. Never invent image URLs.',
-			'Widgets that need an API key (google-maps, google-reviews, yelp-reviews) must not be filled with fake keys. Use the core alternative (testimonial) or ask the user.',
+			'Widgets that need an API key must not be filled with fake keys. Use lcake-kit-testimonial for reviews, or ask the user.',
 			'Forms: Elementor cannot send mail. Use the core "shortcode" widget with the shortcode of an installed form plugin; if none is active tell the user which to install.',
 			'One h1 per page (the hero headline); section titles are h2.',
 			'Do not place widgets inside widgets; widgets go in containers. Containers can nest.',
@@ -94,7 +94,7 @@ class LCAKE_Mcp_Get_Build_Guide_Ability extends LCAKE_Mcp_Ability {
 	}
 
 	/**
-	 * Every installed LC Addons Kit widget (free and Pro) with what it is for, so the AI knows them all.
+	 * Every installed LC Addons Kit widget with what it is for, so the AI knows them all.
 	 *
 	 * @param array $live Live Elementor widget instances.
 	 * @return array[]
@@ -131,10 +131,12 @@ class LCAKE_Mcp_Get_Build_Guide_Ability extends LCAKE_Mcp_Ability {
 		foreach ( $plan['sections'] as $section ) {
 			$available = array();
 			foreach ( $section['widgets'] as $key ) {
-				$type = LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . $key;
-				if ( empty( $live ) || isset( $live[ $type ] ) ) {
-					$available[]   = $type;
-					$widget_keys[] = $key;
+				$type = LCAKE_Mcp_Widget_Guide::plan_widget( $key );
+				if ( $type && ! in_array( $type, $available, true ) ) {
+					$available[] = $type;
+					if ( LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . $key === $type ) {
+						$widget_keys[] = $key;
+					}
 				}
 			}
 

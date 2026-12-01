@@ -103,12 +103,7 @@ class LCAKE_Mcp_Generate_Page_Structure_Ability extends LCAKE_Mcp_Knowledge_Abil
 		foreach ( $plan['sections'] as $section ) {
 			$rows[] = array(
 				'section' => $section['id'],
-				'widgets' => array_map(
-					static function ( $k ) {
-						return LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . $k;
-					},
-					$section['widgets']
-				),
+				'widgets' => LCAKE_Mcp_Widget_Guide::plan_widgets( $section['widgets'] ),
 				'note'    => $section['note'],
 			);
 		}
@@ -173,7 +168,7 @@ class LCAKE_Mcp_Convert_Html_Ability extends LCAKE_Mcp_Knowledge_Ability {
 			} elseif ( 'newsletter' === $kind ) {
 				$questions[] = LCAKE_Mcp_Integrations::options_for( 'newsletter' ) + array( 'applies_to' => 'newsletter signup slots' );
 			} elseif ( 'search' === $kind ) {
-				$questions[] = array( 'need' => 'search', 'question' => 'The design has a search box. Use the LC live search widget (lcake-pro-kit-search), or leave it out?', 'applies_to' => 'search slots' );
+				$questions[] = array( 'need' => 'search', 'question' => 'The design has a search box. Use the Elementor search widget, or leave it out?', 'applies_to' => 'search slots' );
 			} elseif ( 'login' === $kind ) {
 				$questions[] = array( 'need' => 'login', 'question' => 'The design has a login form. Should it use the standard WordPress login (a link to /wp-login.php) or a membership plugin you already use?', 'applies_to' => 'login slots' );
 			}
@@ -190,7 +185,7 @@ class LCAKE_Mcp_Convert_Html_Ability extends LCAKE_Mcp_Knowledge_Ability {
 			}
 			$next .= 'Check already_existing first and update instead of duplicating. ';
 		}
-		$next .= 'CLONING A WHOLE SITE: every page of the original (home, about, blog/archive, single post, 404) must be rebuilt with LC Addons Kit widgets; list/archive pages use the live LC Post Grid (lcake-kit-post-grid) or lcake-pro-kit-blog-posts, never copied post cards. Do the same conversion for each page, reuse the ONE header and footer for all of them, and publish everything together. ';
+		$next .= 'CLONING A WHOLE SITE: every page of the original (home, about, blog/archive, single post, 404) must be rebuilt with LC Addons Kit widgets; list/archive pages use the live LC Post Grid (lcake-kit-post-grid), never copied post cards. Do the same conversion for each page, reuse the ONE header and footer for all of them, and publish everything together. ';
 		if ( $result['form_slots'] ) {
 			$next .= 'FORMS: ask the user which form option they want (see questions_for_user) and, for new contact forms, the email that should receive messages; then create-form and insert-form into each form slot. ';
 		}

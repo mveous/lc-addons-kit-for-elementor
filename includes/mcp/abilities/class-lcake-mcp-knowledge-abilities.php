@@ -23,7 +23,7 @@ abstract class LCAKE_Mcp_Knowledge_Ability extends LCAKE_Mcp_Ability {
 		$type = isset( $input['widget_type'] ) ? sanitize_text_field( $input['widget_type'] ) : '';
 
 		if ( '' !== $type && false === strpos( $type, '-kit-' ) && null === LCAKE_Mcp_Widget_Knowledge::get( $type ) ) {
-			$prefixed = LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . $type;
+			$prefixed = LCAKE_Mcp_Widget_Guide::full_type( $type );
 			if ( null !== LCAKE_Mcp_Widget_Knowledge::get( $prefixed ) ) {
 				$type = $prefixed;
 			}
@@ -49,7 +49,7 @@ abstract class LCAKE_Mcp_Knowledge_Ability extends LCAKE_Mcp_Ability {
 			'type'       => 'object',
 			'required'   => array( 'widget_type' ),
 			'properties' => array(
-				'widget_type' => array( 'type' => 'string', 'description' => 'Widget type, e.g. "lcake-pro-kit-timeline" (the "lcake-pro-kit-" prefix may be omitted) or an Elementor widget such as "heading".' ),
+				'widget_type' => array( 'type' => 'string', 'description' => 'Widget type, e.g. "lcake-kit-faq" (the "lcake-kit-" prefix may be omitted) or an Elementor widget such as "heading".' ),
 			),
 		);
 	}

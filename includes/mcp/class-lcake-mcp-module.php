@@ -375,7 +375,7 @@ class LCAKE_Mcp_Module {
 			self::CATEGORY,
 			array(
 				'label'       => __( 'LC Addons Kit', 'lc-addons-kit-for-elementor' ),
-				'description' => __( 'LC Addons Kit for Elementor Pro widget discovery.', 'lc-addons-kit-for-elementor' ),
+				'description' => __( 'Build and edit Elementor pages with LC Addons Kit widgets.', 'lc-addons-kit-for-elementor' ),
 			)
 		);
 	}

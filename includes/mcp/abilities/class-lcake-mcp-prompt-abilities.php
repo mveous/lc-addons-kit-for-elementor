@@ -198,7 +198,7 @@ class LCAKE_Mcp_Widget_Guide_Prompt extends LCAKE_Mcp_Prompt_Ability {
 			'properties' => array(
 				'widget' => array(
 					'type'        => 'string',
-					'description' => 'Optional widget name, e.g. "timeline" or "pricing-grid". Leave empty for an overview of all widgets.',
+					'description' => 'Optional widget name, e.g. "faq" or "pricing-table". Leave empty for an overview of all widgets.',
 				),
 			),
 		);
@@ -209,7 +209,7 @@ class LCAKE_Mcp_Widget_Guide_Prompt extends LCAKE_Mcp_Prompt_Ability {
 		$widget = isset( $input['widget'] ) ? sanitize_key( $input['widget'] ) : '';
 
 		if ( '' !== $widget ) {
-			$type = 0 === strpos( $widget, LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX ) ? $widget : LCAKE_Mcp_Widget_Guide::PLUGIN_PREFIX . $widget;
+			$type = LCAKE_Mcp_Widget_Guide::full_type( $widget );
 
 			return $this->message(
 				'Call lc-addons-kit-get-widget-schema for "' . $type . '" with include_style true and explain it to the user: what it is for, where on a page to put it, what it needs, its main settings, and show one example. Keep it short and practical.'

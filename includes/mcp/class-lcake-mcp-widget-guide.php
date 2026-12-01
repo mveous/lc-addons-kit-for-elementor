@@ -421,23 +421,129 @@ class LCAKE_Mcp_Widget_Guide {
 			'heading'        => 'lcake-kit-heading (dual-color-header or fancy-text for styled titles)',
 			'text-editor'    => 'lcake-kit-drop-caps for article text; plain paragraphs may stay text-editor (no LC equivalent)',
 			'button'         => 'lcake-kit-button',
-			'image'          => 'lcake-kit-image-box (image + text) or lcake-pro-kit-image-hover / masonry-gallery; core image only for a bare picture',
+			'image'          => 'lcake-kit-image-box (image + text) or lcake-kit-filterable-gallery; core image only for a bare picture',
 			'icon-box'       => 'lcake-kit-icon-box',
 			'image-box'      => 'lcake-kit-image-box',
 			'icon-list'      => 'lcake-kit-feature-list',
 			'counter'        => 'lcake-kit-funfact',
 			'testimonial'    => 'lcake-kit-testimonial or lcake-kit-business-reviews',
-			'tabs'           => 'lcake-pro-kit-advanced-tabs or lcake-kit-tab',
-			'accordion'      => 'lcake-pro-kit-advanced-accordion, lcake-kit-accordion or lcake-kit-faq',
-			'toggle'         => 'lcake-pro-kit-advanced-accordion',
+			'tabs'           => 'lcake-kit-tab',
+			'accordion'      => 'lcake-kit-accordion or lcake-kit-faq',
+			'toggle'         => 'lcake-kit-accordion',
 			'social-icons'   => 'lcake-kit-social-icons',
-			'progress'       => 'lcake-kit-progress-bar or lcake-pro-kit-progress-circle',
+			'progress'       => 'lcake-kit-progress-bar or lcake-kit-pie-chart',
 			'video'          => 'lcake-kit-video',
-			'image-carousel' => 'lcake-pro-kit-advanced-slider, lcake-pro-kit-logo-carousel or lcake-kit-filterable-gallery',
-			'alert'          => 'lcake-pro-kit-notification-bar',
-			'nav-menu'       => 'lcake-kit-simple-menu or lcake-pro-kit-circle-menu',
-			'posts / loop grid' => 'lcake-kit-post-grid, lcake-pro-kit-blog-posts, post-list or post-carousel',
+			'image-carousel' => 'lcake-kit-filterable-gallery',
+			'nav-menu'       => 'lcake-kit-simple-menu',
+			'posts / loop grid' => 'lcake-kit-post-grid',
 		);
+	}
+
+	/**
+	 * Pro widget (short name, as used in the site plans) => the free widget
+	 * to use instead when LC Addons Kit Pro is not installed. Empty means
+	 * there is no free equivalent: the section's note explains the fallback.
+	 *
+	 * @var array<string, string>
+	 */
+	const FREE_FALLBACKS = array(
+		'advanced-accordion'  => 'faq',
+		'advanced-tabs'       => 'tab',
+		'toggle'              => 'accordion',
+		'pricing-grid'        => 'pricing-table',
+		'comparison-table'    => 'data-table',
+		'progress-circle'     => 'pie-chart',
+		'chart'               => 'pie-chart',
+		'timeline'            => 'feature-list',
+		'interactive-links'   => 'feature-list',
+		'price-menu'          => 'feature-list',
+		'interactive-card'    => 'image-box',
+		'image-hover'         => 'image-box',
+		'stacked-cards'       => 'testimonial',
+		'google-reviews'      => 'testimonial',
+		'yelp-reviews'        => 'testimonial',
+		'evergreen-countdown' => 'countdown-timer',
+		'coupon'              => 'cta-box',
+		'masonry-gallery'     => 'filterable-gallery',
+		'circle-menu'         => 'simple-menu',
+		'blog-posts'          => 'post-grid',
+		'post-carousel'       => 'post-grid',
+		'post-list'           => 'post-grid',
+		'notification-bar'    => '',
+		'advanced-slider'     => '',
+		'logo-carousel'       => '',
+		'unfold'              => '',
+		'google-maps'         => '',
+		'whatsapp-chat'       => '',
+		'image-hotspot'       => '',
+		'advanced-search'     => '',
+		'table-of-contents'   => '',
+		'related-posts'       => '',
+	);
+
+	/**
+	 * @param string $widget_type Full widget type.
+	 * @return bool Whether Elementor has this widget on this site.
+	 */
+	public static function is_installed( $widget_type ) {
+		if ( ! class_exists( '\Elementor\Plugin' ) || ! isset( \Elementor\Plugin::$instance ) || ! \Elementor\Plugin::$instance->widgets_manager ) {
+			return false;
+		}
+		return null !== \Elementor\Plugin::$instance->widgets_manager->get_widget_types( (string) $widget_type );
+	}
+
+	/**
+	 * The widget to use for one entry of a site plan: the Pro widget when it
+	 * is installed, else its free equivalent, else null.
+	 *
+	 * @param string $key Short Pro widget name from LCAKE_Mcp_Site_Planner::plans().
+	 * @return string|null Full widget type.
+	 */
+	public static function plan_widget( $key ) {
+		$pro = self::PLUGIN_PREFIX . $key;
+		if ( self::is_installed( $pro ) ) {
+			return $pro;
+		}
+		$free = isset( self::FREE_FALLBACKS[ $key ] ) ? self::FREE_FALLBACKS[ $key ] : '';
+		if ( '' !== $free && self::is_installed( self::FREE_PREFIX . $free ) ) {
+			return self::FREE_PREFIX . $free;
+		}
+		return null;
+	}
+
+	/**
+	 * @param string[] $keys Short Pro widget names.
+	 * @return string[] Full widget types available on this site.
+	 */
+	public static function plan_widgets( array $keys ) {
+		$out = array();
+		foreach ( $keys as $key ) {
+			$type = self::plan_widget( $key );
+			if ( $type && ! in_array( $type, $out, true ) ) {
+				$out[] = $type;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Turns a short widget name the AI typed ("faq") into a full type
+	 * ("lcake-kit-faq") when that widget is installed.
+	 *
+	 * @param string $widget
+	 * @return string
+	 */
+	public static function full_type( $widget ) {
+		$widget = (string) $widget;
+		if ( false !== strpos( $widget, '-kit-' ) ) {
+			return $widget;
+		}
+		foreach ( array( self::FREE_PREFIX, self::PLUGIN_PREFIX ) as $prefix ) {
+			if ( self::is_installed( $prefix . $widget ) ) {
+				return $prefix . $widget;
+			}
+		}
+		return $widget;
 	}
 
 	/**
