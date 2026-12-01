@@ -222,6 +222,7 @@ class LCAKE_Mcp_Module {
 				$this->abilities[] = new LCAKE_Mcp_Set_Featured_Image_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Save_Menu_Ability();
 				$this->abilities[] = new LCAKE_Mcp_Import_Image_Ability();
+				$this->abilities[] = new LCAKE_Mcp_Share_Preview_Ability();
 			}
 		}
 
