@@ -5,7 +5,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * OAuth 2.1 login for MCP clients that cannot send a custom header (ChatGPT).
+ * OAuth 2.1 login for MCP clients that cannot send a custom header (the
+ * Claude web and desktop connectors). Only the AI apps listed in
+ * allowed_redirect_hosts() can register.
  *
  * Authorization-code flow with PKCE (S256 only), dynamic client registration
  * (public clients), refresh-token rotation, discovery metadata and Bearer
@@ -216,16 +218,30 @@ class LCAKE_Mcp_OAuth {
 	/* Dynamic client registration (public clients)                        */
 	/* ------------------------------------------------------------------ */
 
+	/**
+	 * Web hosts an AI app may send the OAuth login back to. The free plugin
+	 * supports Claude (claude.ai and claude.com); LC Addons Kit Pro runs its
+	 * own server with more assistants. Apps on the user's own computer
+	 * (Claude Code, Claude Desktop) come back to localhost.
+	 *
+	 * @return string[]
+	 */
+	public static function allowed_redirect_hosts() {
+		$hosts = (array) apply_filters( 'lcake/mcp/oauth_redirect_hosts', array( 'claude.ai', 'claude.com' ) );
+		return array_values( array_filter( array_map( 'strtolower', array_map( 'strval', $hosts ) ) ) );
+	}
+
 	private static function valid_redirect( $uri ) {
 		$parts = wp_parse_url( (string) $uri );
 		if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) || isset( $parts['fragment'] ) ) {
 			return false;
 		}
-		if ( 'https' === $parts['scheme'] ) {
-			return true;
+		$host = strtolower( $parts['host'] );
+		if ( in_array( $host, array( 'localhost', '127.0.0.1', '[::1]' ), true ) ) {
+			return in_array( $parts['scheme'], array( 'http', 'https' ), true );
 		}
 
-		return 'http' === $parts['scheme'] && in_array( $parts['host'], array( 'localhost', '127.0.0.1', '[::1]' ), true );
+		return 'https' === $parts['scheme'] && in_array( $host, self::allowed_redirect_hosts(), true );
 	}
 
 	public function rest_register( WP_REST_Request $request ) {
@@ -244,7 +260,7 @@ class LCAKE_Mcp_OAuth {
 		}
 		foreach ( $uris as $u ) {
 			if ( ! is_string( $u ) || ! self::valid_redirect( $u ) ) {
-				return $this->oauth_error( 'invalid_redirect_uri', 'redirect_uris must be https URLs (or http on localhost) without a fragment.' );
+				return $this->oauth_error( 'invalid_redirect_uri', sprintf( 'This site accepts logins only from these AI apps: %s (or an app on this computer). LC Addons Kit Pro adds more assistants.', implode( ', ', self::allowed_redirect_hosts() ) ) );
 			}
 		}
 
@@ -604,7 +620,7 @@ class LCAKE_Mcp_OAuth {
 	}
 
 	/**
-	 * Can ChatGPT reach this site at all? Plain facts for the admin screen.
+	 * Can Claude reach this site at all? Plain facts for the admin screen.
 	 *
 	 * @return array[] [ label, ok(bool), detail ]
 	 */
@@ -615,7 +631,7 @@ class LCAKE_Mcp_OAuth {
 
 		$out[] = array( 'Website address starts with https://', 0 === strpos( $home, 'https://' ), $home );
 		$local = ( 'localhost' === $host || preg_match( '/\.(local|test|localhost|invalid)$/', $host ) || preg_match( '/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/', $host ) );
-		$out[] = array( 'Address is reachable from the internet', ! $local, $local ? 'This looks like a local-only address. ChatGPT runs on the internet and cannot reach it. Use a public website, or a temporary public link (in Local: the Live Link button).' : $host );
+		$out[] = array( 'Address is reachable from the internet', ! $local, $local ? 'This looks like a local-only address. Claude on the web runs on the internet and cannot reach it. Use a public website, or a temporary public link (in Local: the Live Link button).' : $host );
 		$out[] = array( 'Pretty permalinks', (bool) get_option( 'permalink_structure' ), get_option( 'permalink_structure' ) ? 'on' : 'turn on Settings, Permalinks, Post name' );
 		$out[] = array( 'MCP server enabled', LCAKE_Mcp_Module::is_enabled(), '' );
 
