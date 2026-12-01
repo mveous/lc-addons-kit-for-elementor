@@ -106,6 +106,11 @@ class LCAKE_Elementor_Addons_Kit {
 		new LCAKE_Kit_Free_Vs_Pro();
 		new LCAKE_Lib();
 		new LCAKE_Header_Footer_Builder();
+
+		// MCP server so Claude can build and edit pages with LC Kit widgets.
+		// Boots after Pro (priority 20) and stays off when Pro runs its own.
+		require_once LCAKE_EAK_PATH . 'includes/mcp/class-lcake-mcp-loader.php';
+		add_action( 'plugins_loaded', array( 'LCAKE_Mcp_Loader', 'boot' ), 30 );
 	}
 
 
