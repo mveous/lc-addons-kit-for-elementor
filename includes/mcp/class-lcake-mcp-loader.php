@@ -65,6 +65,7 @@ final class LCAKE_Mcp_Loader {
 			'abilities/class-lcake-mcp-site-abilities.php',
 			'abilities/class-lcake-mcp-post-abilities.php',
 			'abilities/class-lcake-mcp-menu-abilities.php',
+			'abilities/class-lcake-mcp-media-abilities.php',
 			'class-lcake-mcp-html-engine.php',
 			'abilities/class-lcake-mcp-design-abilities.php',
 			'class-lcake-mcp-integrations.php',

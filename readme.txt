@@ -266,6 +266,7 @@ No. This plugin is built for Elementor and requires Elementor to be installed an
 The MCP feature does not send any data to outside services on its own. It only works when you connect an AI assistant yourself:
 
 * **Claude (Anthropic)**: When you connect Claude on the MCP screen, Claude sends requests to your site's MCP address (/wp-json/lc-addons-kit/mcp) to read and, if you allow it, edit your content. What Claude reads is handled under Anthropic's terms: [Terms of Service](https://www.anthropic.com/legal/consumer-terms), [Privacy Policy](https://www.anthropic.com/legal/privacy). Nothing is sent until you connect Claude, and you can disconnect it at any time.
+* **Images from a link**: When you ask the assistant to add an image from a web address, your site downloads that image into the Media Library. Only the address you or the assistant give is contacted.
 * **Claude Desktop setup file**: The optional setup file runs `npx mcp-remote` on your own computer, which downloads the mcp-remote package from the npm registry ([npm Terms](https://docs.npmjs.com/policies/terms), [npm Privacy](https://docs.npmjs.com/policies/privacy)). Your website does not contact npm.
 
 == Screenshots ==

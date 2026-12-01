@@ -85,7 +85,7 @@ class LCAKE_Mcp_Get_Build_Guide_Ability extends LCAKE_Mcp_Ability {
 			'Never use the Elementor "html" widget for content or layout, and never paste the whole design into it. Build real containers and widgets.',
 			'Match the user\'s content, section order, copy and colours. Do not invent facts, prices, phone numbers, addresses or API keys; use clearly marked placeholders and list them for the user.',
 			'Set colours with each widget\'s own Style controls (see get-widget-schema with include_style true).',
-			'Images: no upload tool exists. Use image URLs the user gave, files already on the site (/wp-content/uploads/...), or skip the image widget. Never invent image URLs.',
+			'Images: copy an image URL the user gave into the Media Library with import-image and use its "elementor" value ({"id","url"}), use files already on the site (/wp-content/uploads/...), or skip the image widget. Never invent image URLs.',
 			'Widgets that need an API key must not be filled with fake keys. Use lcake_kit_testimonial for reviews, or ask the user.',
 			'Forms: Elementor cannot send mail. Use the core "shortcode" widget with the shortcode of an installed form plugin; if none is active tell the user which to install.',
 			'One h1 per page (the hero headline); section titles are h2.',
