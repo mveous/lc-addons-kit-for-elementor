@@ -161,6 +161,10 @@ class LCAKE_Kit_Admin_Settings {
 				'icon'        => 'dashicons-menu-alt',
 				'description' => 'Building block for the Header/Footer Builder.',
 			),
+			'Atomic Widgets'        => array(
+				'icon'        => 'dashicons-superhero',
+				'description' => 'Elementor v4 atomic widget (requires Elementor atomic widgets).',
+			),
 			'Other'                 => array(
 				'icon'        => 'dashicons-admin-generic',
 				'description' => 'Control the visibility of this widget.',
@@ -198,6 +202,9 @@ class LCAKE_Kit_Admin_Settings {
 	private function load_widget_info() {
 		$widgets       = array();
 		$folders       = array( 'lc-kit', 'lc-header-footer' );
+		if ( LCAKE_Kit_Widget_Loader::atomic_supported() ) {
+			$folders[] = 'lc-kit-atomic';
+		}
 		$category_map  = $this->get_category_map();
 		$category_meta = $this->get_category_meta();
 
@@ -223,9 +230,14 @@ class LCAKE_Kit_Admin_Settings {
 				// and disambiguates same-named files that exist in more than one folder (e.g. "post-grid").
 				$id = $folder . ':' . $base;
 
-				$category = 'lc-header-footer' === $folder
-					? 'Header & Footer'
-					: ( $category_map[ $base ] ?? 'Other' );
+				if ( 'lc-kit-atomic' === $folder ) {
+					$label   .= ' (Atomic)';
+					$category = 'Atomic Widgets';
+				} else {
+					$category = 'lc-header-footer' === $folder
+						? 'Header & Footer'
+						: ( $category_map[ $base ] ?? 'Other' );
+				}
 				$meta     = $category_meta[ $category ] ?? $category_meta['Other'];
 
 				$plugin_name = '';

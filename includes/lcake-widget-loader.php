@@ -38,6 +38,16 @@ class LCAKE_Kit_Widget_Loader {
 	}
 
 	/**
+	 * Whether the installed Elementor ships the atomic widgets base class.
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	public static function atomic_supported() {
+		return class_exists( '\Elementor\Modules\AtomicWidgets\Elements\Base\Atomic_Widget_Base' );
+	}
+
+	/**
 	 * Scans widget directories and maps widget file data to their corresponding class names.
 	 *
 	 * @since 1.0.0
@@ -52,6 +62,11 @@ class LCAKE_Kit_Widget_Loader {
 			'lc-kit'           => 'LCAKE_Kit_',
 			'lc-header-footer' => 'LC_Header_Footer_',
 		);
+
+		// Atomic (Elementor v4) widgets need the atomic base class; skip them on older Elementor.
+		if ( self::atomic_supported() ) {
+			$folders['lc-kit-atomic'] = 'LCAKE_Atomic_';
+		}
 
 		foreach ( $folders as $folder => $prefix ) {
 			$path = LCAKE_EAK_PATH . 'includes/widgets/' . $folder . '/';
