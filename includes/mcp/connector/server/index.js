@@ -3,12 +3,14 @@
  * LC WordPress MCP - connector for Claude.
  *
  * Claude talks to this program over stdin/stdout (MCP, one JSON message per
- * line). It forwards requests to the WordPress site's MCP endpoint with an
- * Application Password. No dependencies: it uses the fetch that ships with Node.
+ * line). It forwards requests to the WordPress site's MCP endpoint with a
+ * connection token made on the plugin's MCP screen. The token works only on
+ * that MCP server; it is not a WordPress password. No dependencies: it uses
+ * the fetch that ships with Node.
  *
  * The site address and token can be given three ways (first found wins):
  *   1. by telling Claude: "connect my site" (tool connect-site, saved in the home folder)
- *   2. the install form (env SITE_URL, WP_USER, WP_APP_PASSWORD)
+ *   2. the install form (env SITE_URL, WP_MCP_TOKEN)
  *   3. lc-config.json next to the plugin
  */
 'use strict';
@@ -44,8 +46,7 @@ function loadConfig() {
   const pick = (key, env) => clean(home[key]) || clean(process.env[env]) || clean(file[key]);
   return {
     site: pick('site', 'SITE_URL').replace(/\/+$/, ''),
-    user: pick('username', 'WP_USER'),
-    pass: pick('token', 'WP_APP_PASSWORD'),
+    token: pick('token', 'WP_MCP_TOKEN'),
   };
 }
 
@@ -54,7 +55,7 @@ let endpoint = null;
 let sessionId = null;
 let upstreamReady = false;
 
-const configured = () => !!(cfg.site && cfg.user && cfg.pass);
+const configured = () => !!(cfg.site && cfg.token);
 
 function log(msg) {
   process.stderr.write('[lc-wordpress-mcp] ' + msg + '\n');
@@ -88,7 +89,7 @@ async function request(message) {
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
-      Authorization: 'Basic ' + Buffer.from(cfg.user + ':' + cfg.pass).toString('base64'),
+      Authorization: 'Bearer ' + cfg.token,
     };
     if (sessionId) headers['Mcp-Session-Id'] = sessionId;
     let res;
@@ -101,7 +102,7 @@ async function request(message) {
     if (sid) sessionId = sid;
     if (res.status === 404 && !endpoint) continue;
     if (res.status === 401 || res.status === 403) {
-      return { error: 'The site refused the login (HTTP ' + res.status + '). Check the username and Application Password.' };
+      return { error: 'The site refused the login (HTTP ' + res.status + '). Check the connection token, or create a new one (LC Kit, MCP, Connection tokens).' };
     }
     endpoint = url;
     const text = await res.text();
@@ -142,15 +143,14 @@ const LOCAL_TOOLS = [
   {
     name: 'connect-site',
     description:
-      'Connect to (or switch) the WordPress website. Ask the user for the website address and an Application Password (WordPress admin > Users > Profile > Application Passwords), then call this. The settings are saved.',
+      'Connect to (or switch) the WordPress website. Ask the user for the website address and a connection token (LC Kit, MCP, Connection tokens), then call this. The token only works with this plugin and is not a WordPress password. The settings are saved.',
     inputSchema: {
       type: 'object',
       properties: {
         site_url: { type: 'string', description: 'Website address, for example https://example.com' },
-        username: { type: 'string', description: 'WordPress administrator username' },
-        app_password: { type: 'string', description: 'WordPress Application Password (the token)' },
+        token: { type: 'string', description: 'Connection token from LC Kit, MCP, Connection tokens' },
       },
-      required: ['site_url', 'username', 'app_password'],
+      required: ['site_url', 'token'],
     },
   },
   {
@@ -162,12 +162,11 @@ const LOCAL_TOOLS = [
 
 async function callConnect(id, a) {
   let site = String(a.site_url || '').trim().replace(/\/+$/, '');
-  const user = String(a.username || '').trim();
-  const pass = String(a.app_password || '').trim();
-  if (!site || !user || !pass) return toolText(id, 'Website address, username and Application Password are all required.', true);
+  const token = String(a.token || '').trim();
+  if (!site || !token) return toolText(id, 'Website address and connection token are both required.', true);
   if (!/^https?:\/\//i.test(site)) site = 'https://' + site;
   const old = cfg;
-  cfg = { site, user, pass };
+  cfg = { site, token };
   resetUpstream();
   const err = await ensureUpstream();
   if (err) {
@@ -176,19 +175,19 @@ async function callConnect(id, a) {
     return toolText(id, 'Not saved. ' + err, true);
   }
   try {
-    fs.writeFileSync(HOME_FILE, JSON.stringify({ site, username: user, token: pass }, null, 2), { mode: 0o600 });
+    fs.writeFileSync(HOME_FILE, JSON.stringify({ site, token }, null, 2), { mode: 0o600 });
   } catch (e) {
     log('Could not save settings: ' + e.message);
   }
   send({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' });
-  toolText(id, 'Connected to ' + site + ' as ' + user + '. The settings are saved. You can now build pages.');
+  toolText(id, 'Connected to ' + site + '. The settings are saved. You can now build pages.');
 }
 
 async function callStatus(id) {
-  if (!configured()) return toolText(id, 'No website is connected yet. Ask the user for the website address and an Application Password, then use connect-site.');
+  if (!configured()) return toolText(id, 'No website is connected yet. Ask the user for the website address and a connection token (LC Kit, MCP, Connection tokens), then use connect-site.');
   const err = await ensureUpstream();
-  if (err) return toolText(id, 'Site: ' + cfg.site + '\nUser: ' + cfg.user + '\nNot working: ' + err, true);
-  toolText(id, 'Site: ' + cfg.site + '\nUser: ' + cfg.user + '\nConnected.');
+  if (err) return toolText(id, 'Site: ' + cfg.site + '\nNot working: ' + err, true);
+  toolText(id, 'Site: ' + cfg.site + '\nConnected.');
 }
 
 async function handle(m) {
@@ -218,7 +217,7 @@ async function handle(m) {
 
   if (!configured()) {
     if (m.method === 'tools/list') return send({ jsonrpc: '2.0', id: m.id, result: { tools: LOCAL_TOOLS } });
-    if (m.method === 'tools/call') return toolText(m.id, 'No website is connected yet. Ask the user for the website address and an Application Password, then use connect-site.', true);
+    if (m.method === 'tools/call') return toolText(m.id, 'No website is connected yet. Ask the user for the website address and a connection token (LC Kit, MCP, Connection tokens), then use connect-site.', true);
     return send(rpcError(m.id, 'Method not found', -32601));
   }
 

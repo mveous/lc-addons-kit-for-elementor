@@ -13,16 +13,10 @@
       "description": "For example https://example.com (no slash at the end)",
       "required": false
     },
-    "username": {
+    "token": {
       "type": "string",
-      "title": "WordPress username",
-      "description": "The administrator username you log in with",
-      "required": false
-    },
-    "app_password": {
-      "type": "string",
-      "title": "Application Password",
-      "description": "WordPress: Users, Profile, Application Passwords",
+      "title": "Connection token",
+      "description": "WordPress admin: LC Kit, MCP, Connection tokens. It only works with this plugin, not as a WordPress password.",
       "sensitive": true,
       "required": false
     }

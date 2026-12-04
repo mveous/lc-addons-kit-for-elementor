@@ -7,7 +7,7 @@ description: Use when the user wants to build, redesign or edit a page or websit
 
 You are connected to the user's WordPress site through the `lc-wordpress` MCP server. Build **native Elementor** pages, never one big HTML blob.
 
-If no site is connected yet (the tools only show `connect-site`), ask the user for the website address, WordPress username and Application Password, then call `connect-site`. It checks the login and saves it.
+If no site is connected yet (the tools only show `connect-site`), ask the user for the website address and a connection token (WordPress admin, LC Kit, MCP, Connection tokens), then call `connect-site`. It checks the token and saves it.
 
 A whole website also needs a header and a footer: call `create-header-footer` (type header, then footer) and fill each with `save-page` using the returned `header_footer_id`. It uses LC Kit's own Header / Footer post type, so Elementor Pro is not needed.
 

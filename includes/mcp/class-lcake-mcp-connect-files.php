@@ -17,7 +17,7 @@ class LCAKE_Mcp_Connect_Files {
 	 * (lc-config.json), so nothing has to be typed in Claude.
 	 *
 	 * @param string $site  Website address.
-	 * @param string $token Basic token (base64 of "user:application-password").
+	 * @param string $token Connection token (works only on this plugin's MCP server).
 	 * @return string Zip file contents, or '' when zip is not available on this server.
 	 */
 	public static function claude_plugin_zip( $site, $token ) {
@@ -28,8 +28,8 @@ class LCAKE_Mcp_Connect_Files {
 		if ( ! is_dir( $dir ) ) {
 			return '';
 		}
-		$parts = explode( ':', (string) base64_decode( $token ), 2 ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
-		if ( 2 !== count( $parts ) ) {
+		$token = self::clean_token( $token );
+		if ( '' === $token ) {
 			return '';
 		}
 		// wp_tempnam() lives in wp-admin/includes/file.php, which is not loaded during REST requests.
@@ -55,9 +55,8 @@ class LCAKE_Mcp_Connect_Files {
 			'lc-config.json',
 			wp_json_encode(
 				array(
-					'site'     => untrailingslashit( $site ),
-					'username' => $parts[0],
-					'token'    => $parts[1],
+					'site'  => untrailingslashit( $site ),
+					'token' => $token,
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 			)
@@ -67,6 +66,17 @@ class LCAKE_Mcp_Connect_Files {
 		wp_delete_file( $tmp );
 
 		return $data;
+	}
+
+	/**
+	 * Connection tokens are base64url with a short prefix; anything else is dropped
+	 * so the token can be put safely inside the scripts below.
+	 *
+	 * @param string $token
+	 * @return string
+	 */
+	private static function clean_token( $token ) {
+		return (string) preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $token );
 	}
 
 	/**
@@ -89,7 +99,7 @@ Write-Host 'Connecting Claude to your website...' -ForegroundColor Cyan
 # Claude Code
 if (Get-Command claude -ErrorAction SilentlyContinue) {
   try { & claude mcp remove $Name --scope user 2>$null | Out-Null } catch {}
-  & claude mcp add --transport http $Name $Url --header "Authorization: Basic $Token" --scope user | Out-Null
+  & claude mcp add --transport http $Name $Url --header "Authorization: Bearer $Token" --scope user | Out-Null
   $done += 'Claude Code'
 }
 
@@ -118,7 +128,7 @@ if ($target) {
     if (-not $json.PSObject.Properties['mcpServers']) { $json | Add-Member -NotePropertyName mcpServers -NotePropertyValue ([pscustomobject]@{}) }
     $mcpArgs = @('-y', 'mcp-remote', $Url)
     if ($Url.StartsWith('http://')) { $mcpArgs += '--allow-http' }
-    $mcpArgs += @('--header', "Authorization: Basic $Token")
+    $mcpArgs += @('--header', "Authorization: Bearer $Token")
     $entry = [pscustomobject]@{ command = 'npx'; args = $mcpArgs }
     if ($json.mcpServers.PSObject.Properties[$Name]) { $json.mcpServers.$Name = $entry } else { $json.mcpServers | Add-Member -NotePropertyName $Name -NotePropertyValue $entry }
     [IO.File]::WriteAllText($target, ($json | ConvertTo-Json -Depth 30), (New-Object Text.UTF8Encoding $false))
@@ -138,7 +148,7 @@ Read-Host 'Press Enter to close'
 PS;
 
 		$ps  = str_replace( "\r", '', $ps );
-		$ps  = str_replace( array( '__URL__', '__TOKEN__' ), array( str_replace( "'", '', $url ), preg_replace( '/[^A-Za-z0-9+\/=]/', '', $token ) ), $ps );
+		$ps  = str_replace( array( '__URL__', '__TOKEN__' ), array( str_replace( "'", '', $url ), self::clean_token( $token ) ), $ps );
 		$cmd = "@echo off\r\n" .
 			"powershell -NoProfile -ExecutionPolicy Bypass -Command \"\$s=[IO.File]::ReadAllText('%~f0'); \$i=\$s.IndexOf('#PS-'+'START'); Invoke-Expression \$s.Substring(\$i)\"\r\n" .
 			"exit /b\r\n" .
@@ -166,7 +176,7 @@ echo "Connecting Claude to your website..."
 
 if command -v claude >/dev/null 2>&1; then
   claude mcp remove "$NAME" --scope user >/dev/null 2>&1
-  claude mcp add --transport http "$NAME" "$URL" --header "Authorization: Basic $TOKEN" --scope user >/dev/null 2>&1 && DONE="Claude Code"
+  claude mcp add --transport http "$NAME" "$URL" --header "Authorization: Bearer $TOKEN" --scope user >/dev/null 2>&1 && DONE="Claude Code"
 fi
 
 if [ "$(uname)" = "Darwin" ]; then CFG="$HOME/Library/Application Support/Claude/claude_desktop_config.json"; else CFG="$HOME/.config/Claude/claude_desktop_config.json"; fi
@@ -188,7 +198,7 @@ if os.path.exists(cfg):
         data = json.load(open(cfg)) or {}
     except Exception:
         data = {}
-args = ["-y", "mcp-remote", url] + (["--allow-http"] if url.startswith("http://") else []) + ["--header", "Authorization: Basic " + token]
+args = ["-y", "mcp-remote", url] + (["--allow-http"] if url.startswith("http://") else []) + ["--header", "Authorization: Bearer " + token]
 data.setdefault("mcpServers", {})[name] = {"command": "npx", "args": args}
 json.dump(data, open(cfg, "w"), indent=2)
 PY
@@ -211,6 +221,6 @@ SH;
 		// Always LF: a CRLF checkout of this file would otherwise break "#!/bin/bash" on Mac / Linux.
 		$sh = str_replace( "\r", '', $sh );
 
-		return str_replace( array( '__URL__', '__TOKEN__' ), array( str_replace( "'", '', $url ), preg_replace( '/[^A-Za-z0-9+\/=]/', '', $token ) ), $sh ) . "\n";
+		return str_replace( array( '__URL__', '__TOKEN__' ), array( str_replace( "'", '', $url ), self::clean_token( $token ) ), $sh ) . "\n";
 	}
 }

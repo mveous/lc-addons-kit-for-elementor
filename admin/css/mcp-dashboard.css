@@ -670,3 +670,5 @@ div[class*="notice-"] {
 	opacity: 0.01;
 	z-index: -1;
 }
+.lcake-token-form label[for] { display:block; font-weight:600; margin-bottom:4px; }
+.lcake-token-form input[type="text"] { width:100%; max-width:360px; }

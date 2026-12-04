@@ -29,6 +29,11 @@ class LCAKE_Mcp_OAuth {
 	const CODE_TTL        = 600;
 	const MAX_CLIENTS     = 50;
 
+	/** Connection tokens made on the MCP screen (for apps that send a header). */
+	const PERSONAL_OPTION = 'lcake_mcp_connection_tokens';
+	const PERSONAL_PREFIX = 'lcak_';
+	const MAX_PERSONAL    = 50;
+
 	/** @var array|null Token record of the current request, when it used a Bearer token. */
 	private static $current = null;
 
@@ -37,6 +42,7 @@ class LCAKE_Mcp_OAuth {
 		add_action( 'init', array( $this, 'maybe_serve_well_known' ), 0 );
 		add_filter( 'determine_current_user', array( $this, 'authenticate_bearer' ), 30 );
 		add_filter( 'rest_post_dispatch', array( $this, 'add_challenge_header' ), 10, 3 );
+		add_filter( 'rest_authentication_errors', array( $this, 'refuse_application_passwords' ), 100 );
 		add_action( 'admin_post_nopriv_lcake_oauth_authorize', array( $this, 'handle_authorize' ) );
 		add_action( 'admin_post_lcake_oauth_authorize', array( $this, 'handle_authorize' ) );
 		add_action( 'admin_post_lcake_oauth_revoke', array( $this, 'handle_revoke' ) );
@@ -515,11 +521,13 @@ class LCAKE_Mcp_OAuth {
 			return $user_id;
 		}
 
-		$tokens = self::tokens();
-		$hash   = self::hash( $token );
-		$rec    = $tokens[ $hash ] ?? null;
+		// Connection tokens and OAuth access tokens are kept apart; the prefix says which store to look in.
+		$personal = 0 === strpos( $token, self::PERSONAL_PREFIX );
+		$tokens   = $personal ? self::personal_store() : self::tokens();
+		$hash     = self::hash( $token );
+		$rec      = $tokens[ $hash ] ?? null;
 
-		if ( ! $rec || 'access' !== $rec['type'] || ! get_userdata( $rec['user'] ) || ! user_can( $rec['user'], 'manage_options' ) ) {
+		if ( ! $rec || ( $personal ? 'personal' : 'access' ) !== $rec['type'] || ! get_userdata( $rec['user'] ) || ! user_can( $rec['user'], 'manage_options' ) ) {
 			return $user_id;
 		}
 
@@ -528,10 +536,33 @@ class LCAKE_Mcp_OAuth {
 
 		if ( ( $tokens[ $hash ]['used'] ?? 0 ) < time() - 300 ) { // record use at most every 5 minutes.
 			$tokens[ $hash ]['used'] = time();
-			update_option( self::TOKENS_OPTION, $tokens, false );
+			update_option( $personal ? self::PERSONAL_OPTION : self::TOKENS_OPTION, $tokens, false );
 		}
 
 		return (int) $rec['user'];
+	}
+
+	/**
+	 * The MCP server takes only connection tokens and OAuth logins. A WordPress
+	 * Application Password can use the whole REST API, so it is refused here
+	 * even though WordPress itself accepted it.
+	 *
+	 * @param WP_Error|null|true $result
+	 * @return WP_Error|null|true
+	 */
+	public function refuse_application_passwords( $result ) {
+		if ( is_wp_error( $result ) || ! $this->is_mcp_request() ) {
+			return $result;
+		}
+		if ( function_exists( 'rest_get_authenticated_app_password' ) && null !== rest_get_authenticated_app_password() ) {
+			return new WP_Error(
+				'mcp_token_required',
+				__( 'This MCP server does not accept WordPress Application Passwords. Use a connection token (LC Kit, MCP, Connection tokens) or sign in with OAuth.', 'lc-addons-kit-for-elementor' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		return $result;
 	}
 
 	/**
@@ -560,6 +591,9 @@ class LCAKE_Mcp_OAuth {
 	public static function via_label() {
 		if ( null === self::$current ) {
 			return '';
+		}
+		if ( 'personal' === self::$current['type'] ) {
+			return 'token:' . self::$current['label'];
 		}
 		$client = self::clients()[ self::$current['client'] ] ?? array();
 
@@ -606,6 +640,109 @@ class LCAKE_Mcp_OAuth {
 		$clients = self::clients();
 		unset( $clients[ $client_id ] );
 		update_option( self::CLIENTS_OPTION, $clients, false );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Connection tokens                                                   */
+	/* ------------------------------------------------------------------ */
+
+	/*
+	 * A connection token is for an app that sends its own Authorization
+	 * header (the Claude connector plugin, Claude Desktop through mcp-remote,
+	 * scripts). It is not a WordPress password: authenticate_bearer() only
+	 * accepts it on this plugin's MCP endpoint, so it cannot log in to
+	 * wp-admin or call any other REST route. Only its SHA-256 hash is kept.
+	 */
+
+	/**
+	 * @return array<string, array> Keyed by token hash.
+	 */
+	private static function personal_store() {
+		$t = get_option( self::PERSONAL_OPTION, array() );
+
+		return is_array( $t ) ? $t : array();
+	}
+
+	/**
+	 * Creates a connection token. The token itself is returned once and never stored.
+	 *
+	 * @param int    $user_id Administrator the AI acts as.
+	 * @param string $label   Name shown on the MCP screen.
+	 * @param bool   $edit    False for a read-only token.
+	 * @return array{token:string, id:string}|WP_Error
+	 */
+	public static function create_personal_token( $user_id, $label, $edit = true ) {
+		if ( ! user_can( $user_id, 'manage_options' ) ) {
+			return new WP_Error( 'forbidden', __( 'Only an administrator can create a connection token.', 'lc-addons-kit-for-elementor' ) );
+		}
+
+		$store = self::personal_store();
+		if ( count( $store ) >= self::MAX_PERSONAL ) {
+			return new WP_Error( 'too_many_tokens', __( 'There are too many connection tokens. Revoke ones you no longer use, then try again.', 'lc-addons-kit-for-elementor' ) );
+		}
+
+		$label = mb_substr( sanitize_text_field( (string) $label ), 0, 60 );
+		$token = self::PERSONAL_PREFIX . self::random();
+		$id    = 'lct_' . bin2hex( random_bytes( 6 ) );
+
+		$store[ self::hash( $token ) ] = array(
+			'type'    => 'personal',
+			'id'      => $id,
+			'client'  => $id,
+			'label'   => '' !== $label ? $label : __( 'Connection token', 'lc-addons-kit-for-elementor' ),
+			'user'    => (int) $user_id,
+			'edit'    => (bool) $edit,
+			'created' => time(),
+			'used'    => 0,
+		);
+		update_option( self::PERSONAL_OPTION, $store, false );
+
+		return array( 'token' => $token, 'id' => $id );
+	}
+
+	/**
+	 * Connection tokens for the admin screen, newest first. Never includes the secret.
+	 *
+	 * @return array[]
+	 */
+	public static function personal_tokens() {
+		$out = array();
+		foreach ( self::personal_store() as $rec ) {
+			$user  = get_userdata( $rec['user'] );
+			$out[] = array(
+				'id'      => $rec['id'],
+				'label'   => $rec['label'],
+				'user'    => $user ? $user->user_login : '',
+				'edit'    => ! empty( $rec['edit'] ),
+				'created' => (int) $rec['created'],
+				'used'    => (int) ( $rec['used'] ?? 0 ),
+			);
+		}
+		usort(
+			$out,
+			static function ( $a, $b ) {
+				return $b['created'] <=> $a['created'];
+			}
+		);
+
+		return $out;
+	}
+
+	/**
+	 * @param string $id Token id (not the token).
+	 * @return bool Whether a token was removed.
+	 */
+	public static function revoke_personal_token( $id ) {
+		$store = self::personal_store();
+		foreach ( $store as $hash => $rec ) {
+			if ( hash_equals( (string) $rec['id'], (string) $id ) ) {
+				unset( $store[ $hash ] );
+				update_option( self::PERSONAL_OPTION, $store, false );
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	public function handle_revoke() {

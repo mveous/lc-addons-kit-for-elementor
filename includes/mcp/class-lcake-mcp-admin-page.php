@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Provides a user-friendly, interactive control center for managing MCP connections:
  * - Direct AI setup prompt generation and manual configuration instructions.
  * - Multi-client wizard (Claude Code, Claude Desktop).
- * - Real-time Application Password credential generator without page reload.
- * - Active connections manager with 1-click credential revocation.
+ * - Connection tokens that work only on this plugin's MCP server (never a WordPress password).
+ * - Active connections manager with 1-click revocation (OAuth apps and tokens).
  * - Interactive connection verification with test query suggestions and response validator.
  * - Server toggle, mutation permissions toggle ("Let AI edit content"), and endpoint diagnostics.
  * - Live tools and abilities explorer with parameter inspection.
@@ -24,8 +24,7 @@ class LCAKE_Mcp_Admin_Page {
 	const PAGE_SLUG           = 'lcake-mcp';
 	const PARENT_SLUG         = 'lcake_menu';
 	const MUTATIONS_OPTION    = 'lcake_mcp_mutations_enabled';
-	const APP_PASSWORD_PREFIX = 'LC Addons Kit MCP';
-	const TRANSIENT_PREFIX    = 'lcake_mcp_new_password_';
+	const TRANSIENT_PREFIX    = 'lcake_mcp_new_token_';
 	const CONSENT_META_KEY    = 'lcake_mcp_consent';
 	const TEST_META_KEY       = 'lcake_mcp_test_completed';
 	const REST_NAMESPACE      = 'lc-addons/v1';
@@ -49,8 +48,8 @@ class LCAKE_Mcp_Admin_Page {
 
 		// Fallback handlers for standard POST submissions
 		add_action( 'admin_post_lcake_mcp_save_settings', array( $this, 'handle_save_settings' ) );
-		add_action( 'admin_post_lcake_mcp_create_app_password', array( $this, 'handle_create_app_password' ) );
-		add_action( 'admin_post_lcake_mcp_revoke_app_password', array( $this, 'handle_revoke_app_password' ) );
+		add_action( 'admin_post_lcake_mcp_create_token', array( $this, 'handle_create_token' ) );
+		add_action( 'admin_post_lcake_mcp_revoke_token', array( $this, 'handle_revoke_token' ) );
 	}
 
 	/**
@@ -204,76 +203,50 @@ class LCAKE_Mcp_Admin_Page {
 	}
 
 	/**
-	 * Fallback POST handler for creating application passwords.
+	 * Creates a connection token (form post from the Connect tab). The token
+	 * is shown once on the next page load and then forgotten.
 	 */
-	public function handle_create_app_password() {
-		$this->verify_access( 'lcake_mcp_create_app_password' );
+	public function handle_create_token() {
+		$this->verify_access( 'lcake_mcp_create_token' );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce checked by verify_access() (check_admin_referer).
 
-		if ( empty( $_POST['lcake_mcp_consent'] ) ) {
-			$this->redirect_to_page( array( 'mcp_error' => rawurlencode( __( 'Please confirm you understand what this connection allows before generating one.', 'lc-addons-kit-for-elementor' ) ) ) );
-		}
-
-		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
-			$this->redirect_to_page( array( 'mcp_error' => rawurlencode( __( 'Application passwords are not available on this site.', 'lc-addons-kit-for-elementor' ) ) ) );
-		}
-
 		$user_id = get_current_user_id();
+		$label   = isset( $_POST['lcake_token_label'] ) ? sanitize_text_field( wp_unslash( $_POST['lcake_token_label'] ) ) : '';
+		$created = LCAKE_Mcp_OAuth::create_personal_token( $user_id, $label, ! empty( $_POST['lcake_token_edit'] ) );
+
+		if ( is_wp_error( $created ) ) {
+			set_transient( 'lcake_connect_notice_' . $user_id, array( 'error', $created->get_error_message() ), 60 );
+			$this->redirect_to_page();
+		}
+
 		self::save_user_consent( $user_id, true );
+		set_transient( self::TRANSIENT_PREFIX . $user_id, $created['token'], 120 );
 
-		$clients = self::get_clients();
-		$client  = isset( $_POST['lcake_mcp_client'] ) ? sanitize_key( wp_unslash( $_POST['lcake_mcp_client'] ) ) : 'claude-code';
-		if ( ! isset( $clients[ $client ] ) ) {
-			$client = 'claude-code';
-		}
-
-		$result = WP_Application_Passwords::create_new_application_password(
-			$user_id,
-			array(
-				'name' => sprintf(
-					'%s - %s (%s)',
-					self::APP_PASSWORD_PREFIX,
-					$clients[ $client ]['label'],
-					date_i18n( 'Y-m-d H:i' )
-				),
-			)
-		);
-
-		if ( is_wp_error( $result ) ) {
-			$this->redirect_to_page( array( 'mcp_error' => rawurlencode( $result->get_error_message() ) ) );
-		}
-
-		list( $password, $item ) = $result;
-
-		set_transient(
-			self::TRANSIENT_PREFIX . $user_id,
-			array(
-				'password' => $password,
-				'uuid'     => $item['uuid'],
-				'client'   => $client,
-			),
-			60
-		);
-
-		$this->redirect_to_page( array( 'created' => '1' ) );
+		$this->redirect_to_page( array( 'token' => 'new' ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	/**
-	 * Fallback POST handler for revoking an application password.
+	 * Revokes a connection token.
 	 */
-	public function handle_revoke_app_password() {
-		$this->verify_access( 'lcake_mcp_revoke_app_password' );
+	public function handle_revoke_token() {
+		$this->verify_access( 'lcake_mcp_revoke_token' );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce checked by verify_access() (check_admin_referer).
 
-		$uuid = isset( $_POST['uuid'] ) ? sanitize_text_field( wp_unslash( $_POST['uuid'] ) ) : '';
+		$id = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
+		$this->revoke_any( $id );
+		set_transient( 'lcake_connect_notice_' . get_current_user_id(), array( 'ok', __( 'Revoked. Apps using that token can no longer reach this website.', 'lc-addons-kit-for-elementor' ) ), 60 );
 
-		if ( $uuid && class_exists( 'WP_Application_Passwords' ) ) {
-			WP_Application_Passwords::delete_application_password( get_current_user_id(), $uuid );
-		}
-
-		$this->redirect_to_page( array( 'revoked' => '1' ) );
+		$this->redirect_to_page();
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
+	}
+
+	/**
+	 * @param string $id Connection token id.
+	 * @return bool
+	 */
+	private function revoke_any( $id ) {
+		return '' !== $id && LCAKE_Mcp_OAuth::revoke_personal_token( $id );
 	}
 
 	/**
@@ -412,7 +385,7 @@ class LCAKE_Mcp_Admin_Page {
 			'server_name'           => 'lc-addons-kit',
 			'consent'               => ! empty( $consent['allowed'] ),
 			'test_completed'        => ! empty( $test_data['completed'] ),
-			'connections'           => $this->get_connections(),
+			'connections'           => LCAKE_Mcp_OAuth::personal_tokens(),
 			'tools'                 => $module->get_tools_metadata(),
 		);
 
@@ -457,20 +430,13 @@ class LCAKE_Mcp_Admin_Page {
 	}
 
 	/**
-	 * Generates application password credentials for a specific client via REST.
+	 * Creates a connection token for a specific client via REST. The token
+	 * works only on this plugin's MCP endpoint, never as a WordPress login.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function rest_generate_credentials( $request ) {
-		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
-			return new WP_Error(
-				'application_passwords_unavailable',
-				__( 'WordPress Application Passwords are not available on this site. Please verify HTTPS or site configuration.', 'lc-addons-kit-for-elementor' ),
-				array( 'status' => 400 )
-			);
-		}
-
 		$user = wp_get_current_user();
 		if ( ! $user || ! $user->exists() ) {
 			return new WP_Error( 'invalid_user', __( 'Could not determine user.', 'lc-addons-kit-for-elementor' ), array( 'status' => 500 ) );
@@ -481,58 +447,46 @@ class LCAKE_Mcp_Admin_Page {
 			$params = $request->get_params();
 		}
 
-		$client = isset( $params['client'] ) ? sanitize_key( $params['client'] ) : 'claude-desktop';
+		$client  = isset( $params['client'] ) ? sanitize_key( $params['client'] ) : 'claude-desktop';
 		$clients = self::get_clients();
 		if ( ! isset( $clients[ $client ] ) ) {
 			$client = 'claude-desktop';
 		}
 
-		// Update consent
-		self::save_user_consent( $user->ID, true );
-
-		$created = WP_Application_Passwords::create_new_application_password(
+		$created = LCAKE_Mcp_OAuth::create_personal_token(
 			$user->ID,
-			array(
-				'name' => sprintf(
-					'%s - %s (%s)',
-					self::APP_PASSWORD_PREFIX,
-					$clients[ $client ]['label'],
-					date_i18n( 'Y-m-d H:i' )
-				),
-			)
+			sprintf( '%s (%s)', $clients[ $client ]['label'], date_i18n( 'Y-m-d H:i' ) ),
+			! isset( $params['edit'] ) || (bool) $params['edit']
 		);
-
 		if ( is_wp_error( $created ) ) {
+			$created->add_data( array( 'status' => 400 ) );
 			return $created;
 		}
 
-		list( $password, $item ) = $created;
+		self::save_user_consent( $user->ID, true );
 
-		$endpoint    = rest_url( LCAKE_Mcp_Module::SERVER_NAMESPACE . '/' . LCAKE_Mcp_Module::SERVER_ROUTE );
-		$basic_token = base64_encode( $user->user_login . ':' . $password );
-		$client_def  = $clients[ $client ];
-		$snippet     = self::build_snippet( $client_def['format'], $endpoint, $basic_token );
-		$prompt      = self::build_prompt( $client_def['format'], $client_def, $snippet, $endpoint, $basic_token );
+		$token      = $created['token'];
+		$endpoint   = rest_url( LCAKE_Mcp_Module::SERVER_NAMESPACE . '/' . LCAKE_Mcp_Module::SERVER_ROUTE );
+		$client_def = $clients[ $client ];
+		$snippet    = self::build_snippet( $client_def['format'], $endpoint, $token );
+		$prompt     = self::build_prompt( $client_def['format'], $client_def, $snippet, $endpoint, $token );
 
 		ob_start();
-		$this->render_connect_files( $basic_token, $endpoint );
+		$this->render_connect_files( $token, $endpoint );
 		$files_html = ob_get_clean();
 
 		return new WP_REST_Response(
 			array(
 				'success' => true,
 				'data'    => array(
-					'password'           => WP_Application_Passwords::chunk_password( $password ),
-					'raw_password'       => $password,
-					'uuid'               => $item['uuid'],
-					'username'           => $user->user_login,
-					'encodedCredentials' => $basic_token,
-					'client'             => $client,
-					'endpoint'           => $endpoint,
-					'snippet'            => $snippet,
-					'prompt'             => $prompt,
-					'files_html'         => $files_html,
-					'connections'        => $this->get_connections(),
+					'token'       => $token,
+					'id'          => $created['id'],
+					'client'      => $client,
+					'endpoint'    => $endpoint,
+					'snippet'     => $snippet,
+					'prompt'      => $prompt,
+					'files_html'  => $files_html,
+					'connections' => LCAKE_Mcp_OAuth::personal_tokens(),
 				),
 			),
 			200
@@ -540,7 +494,7 @@ class LCAKE_Mcp_Admin_Page {
 	}
 
 	/**
-	 * Revokes an application password via REST.
+	 * Revokes a connection token via REST.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
@@ -556,18 +510,15 @@ class LCAKE_Mcp_Admin_Page {
 			return new WP_Error( 'missing_uuid', __( 'No credential UUID provided.', 'lc-addons-kit-for-elementor' ), array( 'status' => 400 ) );
 		}
 
-		if ( class_exists( 'WP_Application_Passwords' ) ) {
-			$deleted = WP_Application_Passwords::delete_application_password( get_current_user_id(), $uuid );
-			if ( ! $deleted ) {
-				return new WP_Error( 'delete_failed', __( 'Could not revoke the credential.', 'lc-addons-kit-for-elementor' ), array( 'status' => 500 ) );
-			}
+		if ( ! $this->revoke_any( $uuid ) ) {
+			return new WP_Error( 'delete_failed', __( 'Could not revoke the credential.', 'lc-addons-kit-for-elementor' ), array( 'status' => 404 ) );
 		}
 
 		return new WP_REST_Response(
 			array(
 				'success'     => true,
 				'message'     => __( 'Connection revoked successfully.', 'lc-addons-kit-for-elementor' ),
-				'connections' => $this->get_connections(),
+				'connections' => LCAKE_Mcp_OAuth::personal_tokens(),
 			),
 			200
 		);
@@ -690,41 +641,6 @@ class LCAKE_Mcp_Admin_Page {
 	}
 
 	/**
-	 * Retrieves active connections for the current user.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function get_connections() {
-		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
-			return array();
-		}
-
-		$all = WP_Application_Passwords::get_user_application_passwords( get_current_user_id() );
-		$filtered = array();
-
-		foreach ( $all as $pw ) {
-			if ( 0 === strpos( $pw['name'], self::APP_PASSWORD_PREFIX ) ) {
-				$client_name = 'Other';
-				if ( preg_match( '/' . preg_quote( self::APP_PASSWORD_PREFIX, '/' ) . '\s*-\s*([^(]+)/i', $pw['name'], $m ) ) {
-					$client_name = trim( $m[1] );
-				}
-
-				$filtered[] = array(
-					'uuid'         => $pw['uuid'],
-					'name'         => $pw['name'],
-					'client_label' => $client_name,
-					'created'      => $pw['created'],
-					'created_fmt'  => date_i18n( 'Y-m-d H:i', $pw['created'] ),
-					'last_used'    => $pw['last_used'],
-					'last_used_fmt'=> $pw['last_used'] ? date_i18n( 'Y-m-d H:i', $pw['last_used'] ) : __( 'Never', 'lc-addons-kit-for-elementor' ),
-				);
-			}
-		}
-
-		return $filtered;
-	}
-
-	/**
 	 * Client definitions supported by the setup wizard.
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -798,16 +714,16 @@ class LCAKE_Mcp_Admin_Page {
 	 *
 	 * @param string $format
 	 * @param string $endpoint
-	 * @param string $basic_token
+	 * @param string $token
 	 * @return string
 	 */
-	public static function build_snippet( $format, $endpoint, $basic_token ) {
+	public static function build_snippet( $format, $endpoint, $token ) {
 		switch ( $format ) {
 			case 'toml':
 				return sprintf(
-					"[mcp_servers.lc-addons-kit]\nurl = \"%s\"\nheaders = { Authorization = \"Basic %s\" }",
+					"[mcp_servers.lc-addons-kit]\nurl = \"%s\"\nheaders = { Authorization = \"Bearer %s\" }",
 					$endpoint,
-					$basic_token
+					$token
 				);
 
 			case 'claude-desktop':
@@ -817,7 +733,7 @@ class LCAKE_Mcp_Admin_Page {
 					$args[] = '--allow-http';
 				}
 				$args[] = '--header';
-				$args[] = 'Authorization: Basic ' . $basic_token;
+				$args[] = 'Authorization: Bearer ' . $token;
 
 				return wp_json_encode(
 					array(
@@ -838,7 +754,7 @@ class LCAKE_Mcp_Admin_Page {
 							'lc-addons-kit' => array(
 								'url'     => $endpoint,
 								'headers' => array(
-									'Authorization' => 'Basic ' . $basic_token,
+									'Authorization' => 'Bearer ' . $token,
 								),
 							),
 						),
@@ -848,9 +764,9 @@ class LCAKE_Mcp_Admin_Page {
 
 			case 'curl':
 				return sprintf(
-					"curl -X POST \"%s\" \\\n  -H \"Authorization: Basic %s\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"1.0\"}}}'",
+					"curl -X POST \"%s\" \\\n  -H \"Authorization: Bearer %s\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},\"clientInfo\":{\"name\":\"test\",\"version\":\"1.0\"}}}'",
 					$endpoint,
-					$basic_token
+					$token
 				);
 
 			case 'json':
@@ -862,7 +778,7 @@ class LCAKE_Mcp_Admin_Page {
 								'type'    => 'http',
 								'url'     => $endpoint,
 								'headers' => array(
-									'Authorization' => 'Basic ' . $basic_token,
+									'Authorization' => 'Bearer ' . $token,
 								),
 							),
 						),
@@ -879,10 +795,10 @@ class LCAKE_Mcp_Admin_Page {
 	 * @param array  $client
 	 * @param string $snippet
 	 * @param string $endpoint
-	 * @param string $basic_token
+	 * @param string $token
 	 * @return string
 	 */
-	public static function build_prompt( $format, array $client, $snippet, $endpoint, $basic_token ) {
+	public static function build_prompt( $format, array $client, $snippet, $endpoint, $token ) {
 		$verify = __( 'Once connected, call the "lc-addons-kit/list-widgets" tool and tell me what widgets were returned to verify our connection works.', 'lc-addons-kit-for-elementor' );
 
 		switch ( $format ) {
@@ -909,10 +825,10 @@ class LCAKE_Mcp_Admin_Page {
 
 			case 'curl':
 				return sprintf(
-					/* translators: 1: endpoint URL, 2: base64 token, 3: verification instruction */
-					__( "Please connect to a remote MCP server for LC Addons Kit using HTTP transport with HTTP Basic Auth.\n\nServer Name: lc-addons-kit\nEndpoint URL: %1\$s\nAuthorization Header: Basic %2\$s\n\n%3\$s", 'lc-addons-kit-for-elementor' ),
+					/* translators: 1: endpoint URL, 2: connection token, 3: verification instruction */
+					__( "Please connect to a remote MCP server for LC Addons Kit using HTTP transport with a Bearer token.\n\nServer Name: lc-addons-kit\nEndpoint URL: %1\$s\nAuthorization Header: Bearer %2\$s\n\n%3\$s", 'lc-addons-kit-for-elementor' ),
 					$endpoint,
-					$basic_token,
+					$token,
 					$verify
 				);
 
@@ -948,7 +864,7 @@ class LCAKE_Mcp_Admin_Page {
 	/**
 	 * The easy way to finish: a file to double-click (right after a connection is created).
 	 *
-	 * @param string $token    Basic token, empty when no connection was just created.
+	 * @param string $token    Connection token, empty when none was just created.
 	 * @param string $endpoint
 	 */
 	private function render_connect_files( $token, $endpoint, $wrap = false ) {
@@ -991,6 +907,88 @@ class LCAKE_Mcp_Admin_Page {
 	}
 
 	/**
+	 * Connection tokens card: create one, see it once, list and revoke.
+	 *
+	 * A connection token works only on this plugin's MCP server. It is not a
+	 * WordPress password: it cannot log in to wp-admin or use any other part
+	 * of the REST API.
+	 *
+	 * @param string $endpoint  MCP server URL.
+	 * @param string $new_token Token created on the previous request, or ''.
+	 */
+	private function render_tokens( $endpoint, $new_token ) {
+		$tokens = LCAKE_Mcp_OAuth::personal_tokens();
+		?>
+		<section class="lcake-card" id="lcake-connection-tokens" aria-labelledby="lcake-tokens-heading">
+			<div class="lcake-card-header">
+				<h2 id="lcake-tokens-heading"><span class="dashicons dashicons-admin-network" aria-hidden="true"></span><?php esc_html_e( 'Connection tokens', 'lc-addons-kit-for-elementor' ); ?></h2>
+			</div>
+			<p class="lcake-connect-note"><?php esc_html_e( 'For apps that ask for a token instead of a sign-in, such as the LC Claude connector plugin or Claude Desktop. A token only works with this plugin\'s MCP server and only for the tools listed under Exposed Abilities. It cannot log in to WordPress or use any other part of the site.', 'lc-addons-kit-for-elementor' ); ?></p>
+
+			<?php if ( '' !== $new_token ) : ?>
+				<div class="lcake-endpoint-box">
+					<label for="lcake-new-token"><?php esc_html_e( 'Your new token. Copy it now: it is shown only once.', 'lc-addons-kit-for-elementor' ); ?></label>
+					<div class="lcake-endpoint-input-wrap">
+						<input type="text" readonly value="<?php echo esc_attr( $new_token ); ?>" id="lcake-new-token" />
+						<button type="button" class="button button-primary" data-mcp-copy-target="lcake-new-token"><?php esc_html_e( 'Copy token', 'lc-addons-kit-for-elementor' ); ?></button>
+					</div>
+				</div>
+				<div class="lcake-endpoint-box">
+					<label for="lcake-token-command"><?php esc_html_e( 'Claude Code: or run this command to connect with the token.', 'lc-addons-kit-for-elementor' ); ?></label>
+					<div class="lcake-endpoint-input-wrap">
+						<input type="text" readonly value="<?php echo esc_attr( 'claude mcp add --transport http --scope user lc-addons-kit ' . $endpoint . ' --header "Authorization: Bearer ' . $new_token . '"' ); ?>" id="lcake-token-command" />
+						<button type="button" class="button" data-mcp-copy-target="lcake-token-command"><?php esc_html_e( 'Copy command', 'lc-addons-kit-for-elementor' ); ?></button>
+					</div>
+				</div>
+				<?php $this->render_connect_files( $new_token, $endpoint ); ?>
+			<?php endif; ?>
+
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="lcake-token-form">
+				<input type="hidden" name="action" value="lcake_mcp_create_token">
+				<?php wp_nonce_field( 'lcake_mcp_create_token' ); ?>
+				<p>
+					<label for="lcake-token-label"><?php esc_html_e( 'Name', 'lc-addons-kit-for-elementor' ); ?></label>
+					<input type="text" name="lcake_token_label" id="lcake-token-label" maxlength="60" placeholder="<?php esc_attr_e( 'For example: Claude on my laptop', 'lc-addons-kit-for-elementor' ); ?>" />
+				</p>
+				<p><label><input type="checkbox" name="lcake_token_edit" value="1" checked> <?php esc_html_e( 'Let it create and edit draft pages and posts (otherwise read-only)', 'lc-addons-kit-for-elementor' ); ?></label></p>
+				<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Create token', 'lc-addons-kit-for-elementor' ); ?></button></p>
+			</form>
+
+			<?php foreach ( $tokens as $t ) : ?>
+				<div class="lcake-conn-item" id="conn-<?php echo esc_attr( $t['id'] ); ?>">
+					<div>
+						<div class="lcake-conn-item-title"><span><?php echo esc_html( $t['label'] ); ?></span></div>
+						<div class="lcake-conn-item-meta">
+							<?php
+							echo esc_html(
+								implode(
+									' · ',
+									array_filter(
+										array(
+											$t['edit'] ? __( 'can edit drafts', 'lc-addons-kit-for-elementor' ) : __( 'read-only', 'lc-addons-kit-for-elementor' ),
+											$t['user'] ? sprintf( /* translators: %s: user name. */ __( 'acts as %s', 'lc-addons-kit-for-elementor' ), $t['user'] ) : '',
+											sprintf( /* translators: %s: date. */ __( 'created %s', 'lc-addons-kit-for-elementor' ), date_i18n( 'Y-m-d H:i', $t['created'] ) ),
+											$t['used'] ? sprintf( /* translators: %s: time difference. */ __( 'used %s ago', 'lc-addons-kit-for-elementor' ), human_time_diff( $t['used'] ) ) : __( 'not used yet', 'lc-addons-kit-for-elementor' ),
+										)
+									)
+								)
+							);
+							?>
+						</div>
+					</div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="lcake_mcp_revoke_token">
+						<input type="hidden" name="id" value="<?php echo esc_attr( $t['id'] ); ?>">
+						<?php wp_nonce_field( 'lcake_mcp_revoke_token' ); ?>
+						<button type="submit" class="lcake-btn lcake-btn-secondary lcake-btn-sm"><?php esc_html_e( 'Revoke', 'lc-addons-kit-for-elementor' ); ?></button>
+					</form>
+				</div>
+			<?php endforeach; ?>
+		</section>
+		<?php
+	}
+
+	/**
 	 * Render the recent AI activity log.
 	 */
 	private function render_recent_changes() {
@@ -1028,8 +1026,12 @@ class LCAKE_Mcp_Admin_Page {
 		$is_enabled           = LCAKE_Mcp_Module::is_enabled();
 		$mutations_enabled    = self::are_mutations_enabled();
 		$endpoint             = rest_url( LCAKE_Mcp_Module::SERVER_NAMESPACE . '/' . LCAKE_Mcp_Module::SERVER_ROUTE );
-		$connections = $this->get_connections();
 		$oauth_connections = LCAKE_Mcp_OAuth::connections();
+		$new_token = '';
+		if ( isset( $_GET['token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- shows a token this user just created; nothing changes.
+			$new_token = (string) get_transient( self::TRANSIENT_PREFIX . get_current_user_id() );
+			delete_transient( self::TRANSIENT_PREFIX . get_current_user_id() );
+		}
 		$module               = LCAKE_Mcp_Module::instance();
 		$tools                = $module->get_tools_metadata();
 
@@ -1045,7 +1047,7 @@ class LCAKE_Mcp_Admin_Page {
 			'restUrl'           => esc_url_raw( rest_url( self::REST_NAMESPACE . '/mcp' ) ),
 			'nonce'             => wp_create_nonce( 'wp_rest' ),
 			'settingsUpdated'    => __( 'Settings updated successfully.', 'lc-addons-kit-for-elementor' ),
-			'confirmRevoke'      => __( 'Are you sure you want to revoke this connection? Any assistant using this password will lose access immediately.', 'lc-addons-kit-for-elementor' ),
+			'confirmRevoke'      => __( 'Are you sure you want to revoke this connection? Any assistant using it will lose access immediately.', 'lc-addons-kit-for-elementor' ),
 			'connectionRevoked'  => __( 'Connection revoked.', 'lc-addons-kit-for-elementor' ),
 			'checking'           => __( 'Checking...', 'lc-addons-kit-for-elementor' ),
 			'healthy'            => __( 'MCP Server is healthy and reachable.', 'lc-addons-kit-for-elementor' ),
@@ -1145,7 +1147,9 @@ class LCAKE_Mcp_Admin_Page {
 						<?php endif; ?>
 					</section>
 
-					<?php if ( $oauth_connections || $connections ) : ?>
+					<?php $this->render_tokens( $endpoint, $new_token ); ?>
+
+					<?php if ( $oauth_connections ) : ?>
 					<div class="lcake-card" id="lcake-active-connections">
 						<div class="lcake-card-header">
 							<h2><span class="dashicons dashicons-admin-users"></span><?php esc_html_e( 'Active MCP Connections', 'lc-addons-kit-for-elementor' ); ?></h2>
@@ -1165,26 +1169,6 @@ class LCAKE_Mcp_Admin_Page {
 											<button type="submit" class="lcake-btn lcake-btn-secondary lcake-btn-sm"><?php esc_html_e( 'Disconnect', 'lc-addons-kit-for-elementor' ); ?></button>
 										</form>
 									</div>
-							<?php endforeach; ?>
-						</div>
-						<div id="lcake-connections-list">
-							<?php foreach ( $connections as $conn ) : ?>
-								<div class="lcake-conn-item" id="conn-<?php echo esc_attr( $conn['uuid'] ); ?>">
-									<div>
-										<div class="lcake-conn-item-title">
-											<span><?php echo esc_html( $conn['name'] ); ?></span>
-										</div>
-										<div class="lcake-conn-item-meta">
-											<?php
-											/* translators: 1: date the connection was created, 2: date it was last used. */
-											printf( esc_html__( 'Created: %1$s · Last used: %2$s', 'lc-addons-kit-for-elementor' ), esc_html( $conn['created_fmt'] ), esc_html( $conn['last_used_fmt'] ) );
-											?>
-										</div>
-									</div>
-									<button type="button" class="lcake-conn-revoke" title="<?php esc_attr_e( 'Revoke this connection', 'lc-addons-kit-for-elementor' ); ?>" data-mcp-revoke="<?php echo esc_attr( $conn['uuid'] ); ?>">
-										<span class="dashicons dashicons-trash"></span>
-									</button>
-								</div>
 							<?php endforeach; ?>
 						</div>
 					</div>

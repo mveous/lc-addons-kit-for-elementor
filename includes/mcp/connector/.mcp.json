@@ -5,8 +5,7 @@
       "args": ["${CLAUDE_PLUGIN_ROOT}/server/index.js"],
       "env": {
         "SITE_URL": "${user_config.site_url}",
-        "WP_USER": "${user_config.username}",
-        "WP_APP_PASSWORD": "${user_config.app_password}"
+        "WP_MCP_TOKEN": "${user_config.token}"
       }
     }
   }
