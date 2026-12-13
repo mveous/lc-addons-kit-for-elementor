@@ -34,6 +34,10 @@ class LCAKE_Kit_We_Forms extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'weForms', 'contact form', 'form' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'weForms', 'lc-addons-kit-for-elementor' );
 	}

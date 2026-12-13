@@ -24,6 +24,10 @@ class LCAKE_Kit_Type_Form extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'Typeform', 'survey', 'form' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Typeform', 'lc-addons-kit-for-elementor' );
 	}

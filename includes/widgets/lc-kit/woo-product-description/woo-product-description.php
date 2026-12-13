@@ -34,6 +34,10 @@ class LCAKE_Kit_Woo_Product_Description extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'product description', 'details' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Woo Description', 'lc-addons-kit-for-elementor' );
 	}

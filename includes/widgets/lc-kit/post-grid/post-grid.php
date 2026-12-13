@@ -24,6 +24,10 @@ class LCAKE_Kit_Post_Grid extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'blog archive', 'articles', 'post listing' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Post Grid', 'lc-addons-kit-for-elementor' );
 	}

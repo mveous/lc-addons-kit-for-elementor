@@ -24,6 +24,10 @@ class LCAKE_Kit_Business_Reviews extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'reviews', 'feedback', 'customer quote' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Business Reviews', 'lc-addons-kit-for-elementor' );
 	}

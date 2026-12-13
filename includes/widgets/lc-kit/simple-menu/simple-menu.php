@@ -24,6 +24,10 @@ class LCAKE_Kit_Simple_Menu extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'navigation', 'menu', 'links' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Simple Menu', 'lc-addons-kit-for-elementor' );
 	}

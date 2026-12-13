@@ -34,6 +34,10 @@ class LCAKE_Kit_Woo_Product_Compare extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'product comparison', 'compare' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Woo Product Compare', 'lc-addons-kit-for-elementor' );
 	}

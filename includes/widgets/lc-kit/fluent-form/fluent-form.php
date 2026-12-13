@@ -34,6 +34,10 @@ class LCAKE_Kit_Fluent_Form extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'Fluent Forms', 'contact form', 'form' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Fluent Forms', 'lc-addons-kit-for-elementor' );
 	}

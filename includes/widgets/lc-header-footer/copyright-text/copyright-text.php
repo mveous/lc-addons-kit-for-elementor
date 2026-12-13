@@ -17,7 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class LC_Header_Footer_Copyright_Text extends \Elementor\Widget_Base {
 
 	public function get_name() {
-		return 'lc-header-footer-copyright-text';
+		return 'lcake-kit-header-footer-copyright-text';
+	}
+
+	public function get_keywords() {
+		return array( 'copyright', 'footer', 'legal notice' );
 	}
 
 	public function get_title() {

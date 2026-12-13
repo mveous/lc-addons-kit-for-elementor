@@ -24,6 +24,10 @@ class LCAKE_Kit_Interactive_Circle extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'radial', 'interactive', 'circle' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Interactive Circle', 'lc-addons-kit-for-elementor' );
 	}

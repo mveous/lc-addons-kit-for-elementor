@@ -17,7 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class LC_Header_Footer_Site_Title extends \Elementor\Widget_Base {
 
 	public function get_name() {
-		return 'lc-header-footer-site-title';
+		return 'lcake-kit-header-footer-site-title';
+	}
+
+	public function get_keywords() {
+		return array( 'site name', 'site title', 'header' );
 	}
 
 	public function get_title() {

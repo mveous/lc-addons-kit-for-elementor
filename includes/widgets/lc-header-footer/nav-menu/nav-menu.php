@@ -12,7 +12,7 @@ class LC_Header_Footer_Nav_Menu extends \Elementor\Widget_Base {
 
 
 	public function get_name() {
-		return 'lc-header-footer-nav-menu';
+		return 'lcake-kit-header-footer-nav-menu';
 	}
 
 	public function get_title() {

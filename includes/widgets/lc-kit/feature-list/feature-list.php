@@ -24,6 +24,10 @@ class LCAKE_Kit_Feature_List extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'feature list', 'checklist', 'icon list' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Feature List', 'lc-addons-kit-for-elementor' );
 	}

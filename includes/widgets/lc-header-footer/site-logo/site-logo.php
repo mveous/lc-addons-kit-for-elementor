@@ -17,7 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class LC_Header_Footer_Site_Logo extends \Elementor\Widget_Base {
 
 	public function get_name() {
-		return 'lc-header-footer-site-logo';
+		return 'lcake-kit-header-footer-site-logo';
+	}
+
+	public function get_keywords() {
+		return array( 'site logo', 'branding', 'header' );
 	}
 
 	public function get_title() {

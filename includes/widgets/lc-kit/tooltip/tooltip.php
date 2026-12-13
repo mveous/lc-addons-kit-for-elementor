@@ -24,6 +24,10 @@ class LCAKE_Kit_Tooltip extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'tooltip', 'hover hint', 'popover' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Tooltip', 'lc-addons-kit-for-elementor' );
 	}

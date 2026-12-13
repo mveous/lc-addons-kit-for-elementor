@@ -24,6 +24,10 @@ class LCAKE_Kit_Sticky_Video extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'sticky video', 'floating player', 'video embed' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Sticky Video', 'lc-addons-kit-for-elementor' );
 	}

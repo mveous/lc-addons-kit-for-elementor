@@ -34,6 +34,10 @@ class LCAKE_Kit_Woo_Product_Tabs extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'product tabs', 'details' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Woo Product Tabs', 'lc-addons-kit-for-elementor' );
 	}

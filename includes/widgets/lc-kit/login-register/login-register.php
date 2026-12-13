@@ -24,6 +24,10 @@ class LCAKE_Kit_Login_Register extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'login', 'registration', 'account' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Login / Register', 'lc-addons-kit-for-elementor' );
 	}

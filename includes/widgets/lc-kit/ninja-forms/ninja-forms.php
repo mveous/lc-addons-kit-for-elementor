@@ -34,6 +34,10 @@ class LCAKE_Kit_Ninja_Forms extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'Ninja Forms', 'contact form', 'form' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Ninja Forms', 'lc-addons-kit-for-elementor' );
 	}

@@ -27,7 +27,11 @@ class LC_Header_Footer_Cart_Icon extends \Elementor\Widget_Base {
 	}
 
 	public function get_name() {
-		return 'lc-header-footer-cart-icon';
+		return 'lcake-kit-header-footer-cart-icon';
+	}
+
+	public function get_keywords() {
+		return array( 'cart', 'WooCommerce', 'basket' );
 	}
 
 	public function get_title() {

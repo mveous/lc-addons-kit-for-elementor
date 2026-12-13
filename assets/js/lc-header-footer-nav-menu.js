@@ -197,7 +197,7 @@
             });
         };
 
-        elementorFrontend.hooks.addAction('frontend/element_ready/lc-header-footer-nav-menu.default', addHandler);
+        elementorFrontend.hooks.addAction('frontend/element_ready/lcake-kit-header-footer-nav-menu.default', addHandler);
     });
 
 })(jQuery, window);

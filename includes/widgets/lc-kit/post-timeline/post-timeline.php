@@ -24,6 +24,10 @@ class LCAKE_Kit_Post_Timeline extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'post timeline', 'chronology', 'articles' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Post Timeline', 'lc-addons-kit-for-elementor' );
 	}

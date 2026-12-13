@@ -24,6 +24,10 @@ class LCAKE_Kit_Embed_Press extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'embed', 'presentation', 'external media' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Embed Anything', 'lc-addons-kit-for-elementor' );
 	}

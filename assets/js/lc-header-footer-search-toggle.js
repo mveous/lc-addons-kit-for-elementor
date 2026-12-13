@@ -37,7 +37,7 @@
     };
 
     $(window).on('elementor/frontend/init', function () {
-        elementorFrontend.hooks.addAction('frontend/element_ready/lc-header-footer-search-toggle.default', WidgetLcHfSearchToggleHandler);
+        elementorFrontend.hooks.addAction('frontend/element_ready/lcake-kit-header-footer-search-toggle.default', WidgetLcHfSearchToggleHandler);
     });
 
 })(jQuery, window, document);

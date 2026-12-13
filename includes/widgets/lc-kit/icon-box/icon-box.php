@@ -25,6 +25,10 @@ class LCAKE_Kit_Icon_Box extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'feature card', 'service card', 'icon' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Icon Box', 'lc-addons-kit-for-elementor' );
 	}

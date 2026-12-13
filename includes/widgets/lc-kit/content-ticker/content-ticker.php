@@ -24,6 +24,10 @@ class LCAKE_Kit_Content_Ticker extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'news ticker', 'announcements', 'headlines' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Content Ticker', 'lc-addons-kit-for-elementor' );
 	}

@@ -24,6 +24,10 @@ class LCAKE_Kit_Twitter_Feed extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'Twitter', 'social feed', 'posts' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'X (Twitter) Feed', 'lc-addons-kit-for-elementor' );
 	}

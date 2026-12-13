@@ -24,6 +24,10 @@ class LCAKE_Kit_Formstack extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'Formstack', 'form', 'embed' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Formstack', 'lc-addons-kit-for-elementor' );
 	}

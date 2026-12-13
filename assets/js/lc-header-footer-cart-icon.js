@@ -22,7 +22,7 @@
     };
 
     $(window).on('elementor/frontend/init', function () {
-        elementorFrontend.hooks.addAction('frontend/element_ready/lc-header-footer-cart-icon.default', WidgetLcHfCartIconHandler);
+        elementorFrontend.hooks.addAction('frontend/element_ready/lcake-kit-header-footer-cart-icon.default', WidgetLcHfCartIconHandler);
     });
 
 })(jQuery, window, document);

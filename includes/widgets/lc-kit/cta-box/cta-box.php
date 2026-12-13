@@ -24,6 +24,10 @@ class LCAKE_Kit_Cta_Box extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'CTA', 'call to action', 'conversion banner' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'CTA Box', 'lc-addons-kit-for-elementor' );
 	}

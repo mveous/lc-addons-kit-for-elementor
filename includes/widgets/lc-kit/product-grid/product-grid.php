@@ -34,6 +34,10 @@ class LCAKE_Kit_Product_Grid extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'product grid', 'shop' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Product Grid', 'lc-addons-kit-for-elementor' );
 	}

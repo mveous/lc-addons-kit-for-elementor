@@ -24,6 +24,10 @@ class LCAKE_Kit_Advanced_Data_Table extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'sortable table', 'searchable table', 'data table' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Advanced Data Table', 'lc-addons-kit-for-elementor' );
 	}

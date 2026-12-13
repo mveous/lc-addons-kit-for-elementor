@@ -24,6 +24,10 @@ class LCAKE_Kit_Filterable_Gallery extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'photo gallery', 'image filter', 'portfolio' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Filterable Gallery', 'lc-addons-kit-for-elementor' );
 	}

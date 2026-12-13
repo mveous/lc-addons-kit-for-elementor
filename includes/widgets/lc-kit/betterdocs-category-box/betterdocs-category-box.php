@@ -34,6 +34,10 @@ class LCAKE_Kit_Betterdocs_Category_Box extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'BetterDocs', 'documentation', 'category card' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Docs Category Box', 'lc-addons-kit-for-elementor' );
 	}

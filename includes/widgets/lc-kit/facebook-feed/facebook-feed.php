@@ -24,6 +24,10 @@ class LCAKE_Kit_Facebook_Feed extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'Facebook', 'social feed', 'posts' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Facebook Feed', 'lc-addons-kit-for-elementor' );
 	}

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class LC_Header_Footer_Search_Toggle extends \Elementor\Widget_Base {
 
 	public function get_name() {
-		return 'lc-header-footer-search-toggle';
+		return 'lcake-kit-header-footer-search-toggle';
 	}
 
 	public function get_title() {

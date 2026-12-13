@@ -24,6 +24,10 @@ class LCAKE_Kit_Fancy_Text extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'animated text', 'rotating text', 'headline' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Fancy Text', 'lc-addons-kit-for-elementor' );
 	}

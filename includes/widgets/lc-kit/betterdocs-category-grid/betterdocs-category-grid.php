@@ -34,6 +34,10 @@ class LCAKE_Kit_Betterdocs_Category_Grid extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'BetterDocs', 'documentation', 'category grid' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Docs Category Grid', 'lc-addons-kit-for-elementor' );
 	}

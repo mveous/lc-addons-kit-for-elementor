@@ -24,6 +24,10 @@ class LCAKE_Kit_Event_Calendar extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'events', 'calendar', 'schedule' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Event Calendar', 'lc-addons-kit-for-elementor' );
 	}

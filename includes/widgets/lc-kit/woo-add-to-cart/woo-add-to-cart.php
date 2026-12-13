@@ -34,6 +34,10 @@ class LCAKE_Kit_Woo_Add_To_Cart extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'purchase', 'add to cart' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Woo Add To Cart', 'lc-addons-kit-for-elementor' );
 	}

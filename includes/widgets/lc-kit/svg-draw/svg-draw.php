@@ -24,6 +24,10 @@ class LCAKE_Kit_Svg_Draw extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'SVG', 'line animation', 'drawing' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'SVG Draw', 'lc-addons-kit-for-elementor' );
 	}

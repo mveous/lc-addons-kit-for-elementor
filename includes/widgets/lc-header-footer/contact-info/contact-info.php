@@ -17,7 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class LC_Header_Footer_Contact_Info extends \Elementor\Widget_Base {
 
 	public function get_name() {
-		return 'lc-header-footer-contact-info';
+		return 'lcake-kit-header-footer-contact-info';
+	}
+
+	public function get_keywords() {
+		return array( 'contact details', 'address', 'phone' );
 	}
 
 	public function get_title() {

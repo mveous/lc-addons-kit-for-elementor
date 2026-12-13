@@ -34,6 +34,10 @@ class LCAKE_Kit_Woo_Product_Carousel extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'product slider', 'carousel' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Woo Product Carousel', 'lc-addons-kit-for-elementor' );
 	}

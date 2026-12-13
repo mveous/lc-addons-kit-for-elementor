@@ -27,7 +27,7 @@ class LCAKE_Kit_Testimonial extends \Elementor\Widget_Base {
 	 *--------------------------*/
 
 	public function get_name() {
-		return 'lcake_kit_testimonial';
+		return 'lcake-kit-testimonial';
 	}
 
 	public function get_title() {

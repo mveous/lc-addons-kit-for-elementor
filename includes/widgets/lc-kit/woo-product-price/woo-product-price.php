@@ -34,6 +34,10 @@ class LCAKE_Kit_Woo_Product_Price extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'product price', 'cost' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Woo Product Price', 'lc-addons-kit-for-elementor' );
 	}

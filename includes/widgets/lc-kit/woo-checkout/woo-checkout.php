@@ -34,6 +34,10 @@ class LCAKE_Kit_Woo_Checkout extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'checkout', 'order' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Woo Checkout', 'lc-addons-kit-for-elementor' );
 	}

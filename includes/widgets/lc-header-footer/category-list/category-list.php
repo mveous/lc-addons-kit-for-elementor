@@ -24,12 +24,16 @@ class LC_Header_Footer_Category_List extends \Elementor\Widget_Base {
 	 * Get widget name
 	 */
 	public function get_name() {
-		return 'lc-header-footer-category-list';
+		return 'lcake-kit-header-footer-category-list';
 	}
 
 	/**
 	 * Get widget title
 	 */
+	public function get_keywords() {
+		return array( 'category links', 'post categories', 'archive' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Category List', 'lc-addons-kit-for-elementor' );
 	}

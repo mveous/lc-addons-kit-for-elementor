@@ -34,6 +34,10 @@ class LCAKE_Kit_Woo_Product_List extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'WooCommerce', 'product listing', 'shop' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Woo Product List', 'lc-addons-kit-for-elementor' );
 	}

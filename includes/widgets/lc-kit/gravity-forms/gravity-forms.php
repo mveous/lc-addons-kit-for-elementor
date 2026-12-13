@@ -34,6 +34,10 @@ class LCAKE_Kit_Gravity_Forms extends \Elementor\Widget_Base {
 		return array( 'lcake-page-kit' );
 	}
 
+	public function get_keywords() {
+		return array( 'Gravity Forms', 'contact form', 'form' );
+	}
+
 	public function get_title() {
 		return esc_html__( 'Gravity Forms', 'lc-addons-kit-for-elementor' );
 	}
